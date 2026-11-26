@@ -17,7 +17,7 @@
             <div class="ml-3 mt-1 space-y-1 border-l border-yellow-200 pl-3">
               <a href="admin-catalogo.html" aria-current="page" class="block rounded-lg bg-amber-100 px-3 py-2 font-semibold text-amber-800">Todos los productos</a>
               <a href="admin-categorias.html" class="block rounded-lg px-3 py-2 hover:bg-yellow-50">Categorías</a>
-              <a href="admin-precios.html" class="block rounded-lg px-3 py-2 hover:bg-yellow-50">Promociones</a>
+              <a href="admin-precios.html" class="block rounded-lg px-3 py-2 hover:bg-yellow-50">Precios y promociones</a>
               <a href="admin-inventario.html" class="block rounded-lg px-3 py-2 hover:bg-yellow-50">Inventario</a>
             </div>
           </details>
@@ -54,7 +54,7 @@
                 <div class="ml-3 mt-1 space-y-1 border-l border-yellow-200 pl-3">
                   <a href="admin-catalogo.html" aria-current="page" class="block rounded-lg bg-amber-100 px-3 py-2 font-semibold text-amber-800">Todos los productos</a>
                   <a href="admin-categorias.html" class="block rounded-lg px-3 py-2 hover:bg-yellow-50">Categorías</a>
-                  <a href="admin-precios.html" class="block rounded-lg px-3 py-2 hover:bg-yellow-50">Promociones</a>
+                  <a href="admin-precios.html" class="block rounded-lg px-3 py-2 hover:bg-yellow-50">Precios y promociones</a>
                   <a href="admin-inventario.html" class="block rounded-lg px-3 py-2 hover:bg-yellow-50">Inventario</a>
                 </div>
               </details>
@@ -121,6 +121,7 @@
               <th class="p-4 font-medium">Producto</th>
               <th class="p-4 font-medium">Categoría</th>
               <th class="p-4 font-medium">Precio</th>
+              <th class="p-4 font-medium">Existencias</th>
               <th class="p-4 font-medium">Estado</th>
               <th class="p-4 font-medium">Acciones</th>
             </tr>
@@ -131,6 +132,7 @@
               <td class="p-4">Concha de vainilla</td>
               <td class="p-4">Pan dulce</td>
               <td class="p-4">$15.00</td>
+              <td class="p-4">30 unidades</td>
               <td class="p-4"><span class="rounded-full px-3 py-1 text-xs bg-emerald-100 text-emerald-800">Activo</span></td>
               <td class="p-4">
                 <div class="flex flex-wrap gap-2">
@@ -153,6 +155,7 @@
               <td class="p-4">Baguette tradicional</td>
               <td class="p-4">Pan salado</td>
               <td class="p-4">$25.00</td>
+              <td class="p-4">20 unidades</td>
               <td class="p-4"><span class="rounded-full px-3 py-1 text-xs bg-emerald-100 text-emerald-800">Activo</span></td>
               <td class="p-4">
                 <div class="flex flex-wrap gap-2">
@@ -175,6 +178,7 @@
               <td class="p-4">Pastel de tres leches</td>
               <td class="p-4">Pasteles</td>
               <td class="p-4">$100.00</td>
+              <td class="p-4">0 unidades</td>
               <td class="p-4"><span class="rounded-full px-3 py-1 text-xs bg-red-100 text-red-800">Agotado</span></td>
               <td class="p-4">
                 <div class="flex flex-wrap gap-2">
@@ -197,6 +201,7 @@
               <td class="p-4">Pan de muerto</td>
               <td class="p-4">Pan dulce</td>
               <td class="p-4">$32.00</td>
+              <td class="p-4">12 unidades</td>
               <td class="p-4"><span class="rounded-full px-3 py-1 text-xs bg-fuchsia-100 text-fuchsia-800">Temporada</span></td>
               <td class="p-4">
                 <div class="flex flex-wrap gap-2">
@@ -242,10 +247,6 @@
             </div>
             <div class="min-w-[160px] flex-1">
               <label class="block text-sm text-stone-600">Precio de venta</label
-              ><input type="number" class="mt-1 w-full rounded border border-stone-300 p-2 focus:border-amber-500 focus:outline-none" />
-            </div>
-            <div class="min-w-[160px] flex-1">
-              <label class="block text-sm text-stone-600">Costo</label
               ><input type="number" class="mt-1 w-full rounded border border-stone-300 p-2 focus:border-amber-500 focus:outline-none" />
             </div>
             <div class="min-w-[160px] flex-1">
