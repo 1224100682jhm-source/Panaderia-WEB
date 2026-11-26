@@ -14,11 +14,11 @@
   const ADMIN_PASSWORD = "Admin123!";
   const DEMO_CUSTOMER = { email: "jose@gmail.com", password: "prueba123", name: "José" };
   const seedProducts = [
-    { id: "PD-001", name: "Concha de vainilla", category: "Pan dulce", price: 15, cost: 6.5, description: "Concha tradicional, suave y recién horneada.", image: "https://images.unsplash.com/photo-1509440159596-0249088772ff?q=80&w=600&auto=format&fit=crop", stock: 30, visible: true, season: false },
-    { id: "PS-004", name: "Baguette tradicional", category: "Pan salado", price: 25, cost: 11, description: "Corteza crujiente y miga suave con masa madre.", image: "https://images.unsplash.com/photo-1549931319-a545dcf3bc73?q=80&w=600&auto=format&fit=crop", stock: 20, visible: true, season: false },
-    { id: "PA-012", name: "Pastel de tres leches", category: "Pasteles", price: 100, cost: 55, description: "Pastel esponjoso bañado en tres leches.", image: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?q=80&w=600&auto=format&fit=crop", stock: 0, visible: true, season: false },
-    { id: "PD-020", name: "Pan de muerto", category: "Pan dulce", price: 32, cost: 14, description: "Pan de temporada aromático y esponjoso.", image: "https://images.unsplash.com/photo-1509440159596-0249088772ff?q=80&w=600&auto=format&fit=crop", stock: 12, visible: true, season: true },
-    { id: "PD-005", name: "Croissant de mantequilla", category: "Pan dulce", price: 28, cost: 13, description: "Hojaldrado artesanal preparado con mantequilla.", image: "https://images.unsplash.com/photo-1555507036-ab1f4038808a?q=80&w=600&auto=format&fit=crop", stock: 0, visible: true, season: false }
+    { id: "PD-001", name: "Concha de vainilla", category: "Pan dulce", price: 15, description: "Concha tradicional, suave y recién horneada.", image: "https://images.unsplash.com/photo-1509440159596-0249088772ff?q=80&w=600&auto=format&fit=crop", stock: 30, visible: true, season: false },
+    { id: "PS-004", name: "Baguette tradicional", category: "Pan salado", price: 25, description: "Corteza crujiente y miga suave con masa madre.", image: "https://images.unsplash.com/photo-1549931319-a545dcf3bc73?q=80&w=600&auto=format&fit=crop", stock: 20, visible: true, season: false },
+    { id: "PA-012", name: "Pastel de tres leches", category: "Pasteles", price: 100, description: "Pastel esponjoso bañado en tres leches.", image: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?q=80&w=600&auto=format&fit=crop", stock: 0, visible: true, season: false },
+    { id: "PD-020", name: "Pan de muerto", category: "Pan dulce", price: 32, description: "Pan de temporada aromático y esponjoso.", image: "https://images.unsplash.com/photo-1509440159596-0249088772ff?q=80&w=600&auto=format&fit=crop", stock: 12, visible: true, season: true },
+    { id: "PD-005", name: "Croissant de mantequilla", category: "Pan dulce", price: 28, description: "Hojaldrado artesanal preparado con mantequilla.", image: "https://images.unsplash.com/photo-1555507036-ab1f4038808a?q=80&w=600&auto=format&fit=crop", stock: 0, visible: true, season: false }
   ];
   const storePromotions = [
     { name: "2x1 en conchas", type: "2x1", productId: "PD-001", description: "Lleva dos conchas de vainilla por el precio de una." }
@@ -35,7 +35,17 @@
   }
   function products() {
     const saved = read(KEYS.products, null);
-    if (saved) return saved;
+    if (saved) {
+      const hasCost = saved.some(function (product) { return Object.prototype.hasOwnProperty.call(product, "cost"); });
+      if (!hasCost) return saved;
+      const productsWithoutCost = saved.map(function (product) {
+        const copy = Object.assign({}, product);
+        delete copy.cost;
+        return copy;
+      });
+      write(KEYS.products, productsWithoutCost);
+      return productsWithoutCost;
+    }
     write(KEYS.products, seedProducts);
     return seedProducts;
   }
@@ -373,7 +383,7 @@
       const state = product.stock <= 0 ? "Agotado" : product.visible ? (product.season ? "Temporada" : "Activo") : "Oculto";
       return '<tr class="hover:bg-yellow-50"><td class="p-4">' + escapeText(product.id) + '</td><td class="p-4">' + escapeText(product.name) +
         '</td><td class="p-4">' + escapeText(product.category) + '</td><td class="p-4">' + money(product.price) +
-        '</td><td class="p-4">' + state + '</td><td class="p-4"><div class="flex flex-wrap gap-2">' +
+        '</td><td class="p-4">' + escapeText(product.stock) + ' unidades</td><td class="p-4">' + state + '</td><td class="p-4"><div class="flex flex-wrap gap-2">' +
         '<button data-edit="' + escapeText(product.id) + '" class="rounded-lg px-3 py-2 text-sm bg-indigo-700 text-white">Editar</button>' +
         '<button data-toggle="' + escapeText(product.id) + '" class="rounded-lg px-3 py-2 text-sm border">' + (product.visible ? "Ocultar" : "Mostrar") + '</button>' +
         '<button data-delete="' + escapeText(product.id) + '" class="rounded-lg px-3 py-2 text-sm bg-red-600 text-white">Eliminar</button></div></td></tr>';
@@ -401,11 +411,10 @@
     inputs[1].value = product ? product.id : "";
     if (select) select.value = product ? product.category : "Pan dulce";
     inputs[2].value = product ? product.price : "";
-    inputs[3].value = product ? product.cost : "";
     if (textarea) textarea.value = product ? product.description : "";
-    inputs[4].value = product ? product.stock : 10;
-    if (inputs[6]) inputs[6].checked = product ? product.visible : true;
-    if (inputs[7]) inputs[7].checked = product ? product.season : false;
+    inputs[3].value = product ? product.stock : 10;
+    if (inputs[5]) inputs[5].checked = product ? product.visible : true;
+    if (inputs[6]) inputs[6].checked = product ? product.season : false;
     location.hash = "nuevo";
   }
   function bindAdminCatalogForm() {
@@ -420,7 +429,7 @@
       const name = inputs[0].value.trim();
       const id = inputs[1].value.trim();
       const price = Number(inputs[2].value);
-      const stock = Number(inputs[4].value);
+      const stock = Number(inputs[3].value);
       if (!name || !id || !Number.isFinite(price) || price < 0 || !Number.isInteger(stock) || stock < 0) {
         alert("Completa nombre, SKU, precio y existencias válidas.");
         return;
@@ -434,8 +443,8 @@
       const old = editing ? productById(editing) : null;
       const next = {
         id: id, name: name, category: modal.querySelector("select").value, price: price,
-        cost: Number(inputs[3].value) || 0, description: modal.querySelector("textarea").value.trim(),
-        image: old ? old.image : "", stock: stock, visible: inputs[6].checked, season: inputs[7].checked
+        description: modal.querySelector("textarea").value.trim(),
+        image: old ? old.image : "", stock: stock, visible: inputs[5].checked, season: inputs[6].checked
       };
       write(KEYS.products, editing ? list.map(function (item) { return item.id === editing ? next : item; }) : list.concat(next));
       location.hash = "";
@@ -462,9 +471,7 @@
         const current = list.find(function (product) { return product.id === item.id; });
         current.price = value;
         write(KEYS.products, list);
-        row.cells[2].textContent = money(value);
-        const margin = row.cells[4].querySelector("span");
-        if (margin) margin.textContent = current.cost > 0 && value > 0 ? Math.round((value - current.cost) / value * 100) + "%" : "—";
+        row.cells[1].textContent = money(value);
         alert("Precio actualizado en el catálogo.");
       });
     });
