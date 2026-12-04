@@ -81,7 +81,7 @@
   function productCard(product) {
     const soldOut = product.stock <= 0;
     return '<article class="bg-white rounded-2xl border border-[#F3E8C9] overflow-hidden shadow-sm flex flex-col">' +
-      '<a href="producto-detalle.html?id=' + encodeURIComponent(product.id) + '" class="relative h-48 bg-stone-100 block">' +
+      '<a href="tienda-producto-detalle.html?id=' + encodeURIComponent(product.id) + '" class="relative h-48 bg-stone-100 block">' +
       '<img src="' + escapeText(product.image || "") + '" alt="' + escapeText(product.name) + '" class="w-full h-full object-cover">' +
       '<span class="absolute top-3 left-3 ' + (soldOut ? "bg-[#DC2626]" : "bg-[#059669]") + ' text-white text-[10px] font-bold px-2 py-1 rounded-md">' + (soldOut ? "AGOTADO" : "DISPONIBLE") + "</span></a>" +
       '<div class="p-5 flex-1"><div class="flex justify-between gap-3"><h2 class="font-bold text-lg text-[#512B11]">' + escapeText(product.name) + '</h2><strong class="text-[#D97706]">' + money(product.price) + "</strong></div>" +
@@ -113,13 +113,13 @@
     }).filter(Boolean);
     container.innerHTML = available.length ? available.map(function (entry) {
       return '<article class="bg-white rounded-2xl border border-[#F3E8C9] overflow-hidden shadow-sm">' +
-        '<a href="producto-detalle.html?id=' + encodeURIComponent(entry.product.id) + '" class="block h-48 bg-stone-100">' +
+        '<a href="tienda-producto-detalle.html?id=' + encodeURIComponent(entry.product.id) + '" class="block h-48 bg-stone-100">' +
         '<img src="' + escapeText(entry.product.image || "") + '" alt="' + escapeText(entry.product.name) + '" class="w-full h-full object-cover"></a>' +
         '<div class="p-5"><span class="inline-block rounded-full bg-red-100 px-3 py-1 text-xs font-bold text-red-700">' +
         escapeText(entry.promotion.type) + '</span><h2 class="mt-3 font-bold text-lg text-[#512B11]">' +
         escapeText(entry.promotion.name) + '</h2><p class="mt-2 text-sm text-stone-600">' +
         escapeText(entry.promotion.description) + '</p><p class="mt-3 text-xs text-stone-500">Producto: ' +
-        escapeText(entry.product.name) + '</p><a href="producto-detalle.html?id=' + encodeURIComponent(entry.product.id) +
+        escapeText(entry.product.name) + '</p><a href="tienda-producto-detalle.html?id=' + encodeURIComponent(entry.product.id) +
         '" class="mt-4 inline-block text-sm font-bold text-[#D97706] hover:underline">Ver producto</a></div></article>';
     }).join("") : '<p class="text-stone-500">Por el momento no hay promociones disponibles.</p>';
   }
@@ -167,7 +167,7 @@
         '<div><h2 class="font-bold text-stone-800 text-sm">' + escapeText(line.product.name) + '</h2><p class="text-xs text-stone-500">' + money(line.product.price) + " c/u</p></div>" +
         '<div class="flex items-center gap-3"><input data-quantity="' + escapeText(line.product.id) + '" type="number" min="1" max="' + line.product.stock + '" value="' + line.quantity + '" class="w-16 border rounded p-1 text-center">' +
         '<strong>' + money(line.product.price * line.quantity) + '</strong><button data-remove="' + escapeText(line.product.id) + '" class="text-red-600 text-sm">Quitar</button></div></article>';
-    }).join("") : '<p class="rounded-xl bg-white p-6 text-stone-500">Tu carrito está vacío. <a class="text-amber-700 underline" href="catalogo.html">Explora el catálogo</a>.</p>';
+    }).join("") : '<p class="rounded-xl bg-white p-6 text-stone-500">Tu carrito está vacío. <a class="text-amber-700 underline" href="tienda-catalogo.html">Explora el catálogo</a>.</p>';
     const total = document.querySelector("[data-cart-total]");
     if (total) total.textContent = money(cartTotal());
     container.querySelectorAll("[data-quantity]").forEach(function (input) {
@@ -207,7 +207,7 @@
   function bindCheckout() {
     const form = document.querySelector("main form");
     if (!form) return;
-    if (location.pathname.endsWith("contacto-entrega.html")) {
+    if (location.pathname.endsWith("checkout-contacto-entrega.html")) {
       const saved = read(KEYS.customer, {});
       const sessionEmail = localStorage.getItem(CUSTOMER_SESSION_KEY);
       if (sessionEmail || String(saved.correo || "").trim().toLowerCase() !== DEMO_CUSTOMER.email) {
@@ -225,22 +225,22 @@
         event.preventDefault();
         if (!cartLines().length) {
           alert("Tu carrito está vacío. Agrega productos antes de continuar.");
-          location.href = "carrito.html";
+          location.href = "checkout-carrito.html";
           return;
         }
         const customer = {};
         new FormData(form).forEach(function (value, name) { customer[name] = value; });
         write(KEYS.customer, customer);
-        location.href = "pago.html";
+        location.href = "checkout-pago.html";
       });
     }
-    if (location.pathname.endsWith("pago.html")) {
+    if (location.pathname.endsWith("checkout-pago.html")) {
       form.addEventListener("submit", function (event) {
         event.preventDefault();
         const lines = cartLines();
         if (!lines.length) {
           alert("Tu carrito está vacío. Agrega productos antes de pagar.");
-          location.href = "carrito.html";
+          location.href = "checkout-carrito.html";
           return;
         }
         const items = lines.map(function (line) {
@@ -269,7 +269,7 @@
         write(KEYS.orders, read(KEYS.orders, []).concat(order));
         write(KEYS.currentOrder, order);
         write(KEYS.cart, []);
-        location.href = "confirmacion.html";
+        location.href = "checkout-confirmacion.html";
       });
     }
   }
@@ -477,7 +477,7 @@
     });
   }
   function renderProductDetail() {
-    if (!location.pathname.endsWith("producto-detalle.html")) return;
+    if (!location.pathname.endsWith("tienda-producto-detalle.html")) return;
     const item = productById(new URLSearchParams(location.search).get("id")) || products().find(function (product) { return product.visible; });
     const heading = document.querySelector("main h1");
     if (!heading || !item) return;
@@ -493,7 +493,7 @@
   }
   function fixAdminLinks() {
     const paths = { "dashboard.html": "admin-dashboard.html", "catalogo.html": "admin-catalogo.html", "precios.html": "admin-precios.html",
-      "inventario.html": "admin-inventario.html", "personal.html": "admin-personal.html", "03-pago.html": "pago.html", "checkout.html": "acceso.html" };
+      "inventario.html": "admin-inventario.html", "personal.html": "admin-personal.html", "03-pago.html": "checkout-pago.html", "checkout.html": "checkout-acceso.html" };
     const isAdminPage = /^admin-/.test(location.pathname.split("/").pop());
     document.querySelectorAll('a[href]').forEach(function (link) {
       const target = link.getAttribute("href");
@@ -509,11 +509,11 @@
     const page = location.pathname.split("/").pop();
     const isAdminPage = /^admin-/.test(page);
     if (isAdminPage && localStorage.getItem(ADMIN_SESSION_KEY) !== "active") {
-      location.replace("iniciar_sesion.html?returnTo=" + encodeURIComponent(page + location.search + location.hash));
+      location.replace("iniciar-sesion.html?returnTo=" + encodeURIComponent(page + location.search + location.hash));
       return false;
     }
 
-    if (page === "iniciar_sesion.html") {
+    if (page === "iniciar-sesion.html") {
       const form = document.querySelector("[data-admin-login]");
       if (form) {
         form.addEventListener("submit", function (event) {
@@ -531,7 +531,7 @@
             location.replace(safePage);
           } else if (email === DEMO_CUSTOMER.email && password === DEMO_CUSTOMER.password) {
             startCustomerSession();
-            location.replace("perfil.html");
+            location.replace("cliente-perfil.html");
           } else {
             error.textContent = "Correo o contraseña incorrectos.";
             error.classList.remove("hidden");
@@ -560,8 +560,8 @@
   }
   function initializeCustomerSession() {
     const page = location.pathname.split("/").pop();
-    if (page === "perfil.html" && localStorage.getItem(CUSTOMER_SESSION_KEY) !== DEMO_CUSTOMER.email) {
-      location.replace("iniciar_sesion.html?returnTo=perfil.html");
+    if (page === "cliente-perfil.html" && localStorage.getItem(CUSTOMER_SESSION_KEY) !== DEMO_CUSTOMER.email) {
+      location.replace("iniciar-sesion.html?returnTo=cliente-perfil.html");
       return false;
     }
 
@@ -584,7 +584,7 @@
       const password = form.querySelector("#pass").value;
       if (email === DEMO_CUSTOMER.email && password === DEMO_CUSTOMER.password) {
         startCustomerSession();
-        location.href = "contacto-entrega.html";
+        location.href = "checkout-contacto-entrega.html";
         return;
       }
       error.textContent = "Correo o contraseña incorrectos.";
@@ -610,11 +610,11 @@
       const customer = read(KEYS.customer, {});
       const customerEmail = String(customer.correo || "").trim().toLowerCase();
       name.textContent = customerEmail === sessionEmail ? customer.nombre || DEMO_CUSTOMER.name : DEMO_CUSTOMER.name;
-      link.href = "perfil.html";
+      link.href = "cliente-perfil.html";
       link.textContent = "Mi perfil";
     } else {
       name.textContent = "invitado";
-      link.href = "acceso.html";
+      link.href = "checkout-acceso.html";
       link.textContent = "cambiar";
     }
   }
