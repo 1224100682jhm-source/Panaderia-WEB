@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> | Dulces Delicias</title>
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #f3f1ec;
+      color: #292524;
+      font-family: 'Courier New', Courier, monospace;
+      padding: 1.5rem;
+    }
+    .ticket {
+      width: min(24rem, 100%);
+      margin: 0 auto;
+      background: #fff;
+      border: 1px solid #e7e5e4;
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      box-shadow: 0 12px 30px rgb(0 0 0 / 8%);
+    }
+    h1 { margin: 0; font-size: 1.1rem; text-align: center; letter-spacing: 0.04em; }
+    .muted { color: #78716c; }
+    .center { text-align: center; }
+    .folio {
+      margin: 0.75rem 0;
+      padding: 0.5rem;
+      border: 2px dashed #b45309;
+      text-align: center;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+    .rule { border: 0; border-top: 1px dashed #d6d3d1; margin: 0.9rem 0; }
+    .row { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.8rem; margin: 0.25rem 0; }
+    .row strong { text-align: right; }
+    .items { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+    .items th, .items td { padding: 0.3rem 0; vertical-align: top; }
+    .items th { text-align: left; border-bottom: 1px dashed #d6d3d1; }
+    .items .qty, .items .amount { text-align: right; white-space: nowrap; }
+    .total { font-size: 1rem; font-weight: 700; }
+    .note { font-size: 0.72rem; line-height: 1.5; color: #57534e; }
+    .actions { width: min(24rem, 100%); margin: 1rem auto 0; display: flex; gap: 0.5rem; justify-content: center; }
+    .actions a, .actions button {
+      border: 1px solid #b45309;
+      background: #fff;
+      color: #b45309;
+      border-radius: 0.5rem;
+      padding: 0.6rem 1rem;
+      font: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .actions button { background: #b45309; color: #fff; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .ticket { border: 0; box-shadow: none; width: 100%; padding: 0; }
+      .actions { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="ticket">
+    <h1><%= business.name %></h1>
+    <p class="center muted" style="margin: 0.35rem 0 0; font-size: 0.72rem;">
+      Ticket de pedido · Precios en MXN
+    </p>
+
+    <div class="folio"><%= order.folio %></div>
+    <p class="center muted" style="margin: 0; font-size: 0.72rem;">
+      <%= formatDateTime(order.createdAt) %>
+    </p>
+
+    <hr class="rule">
+
+    <div class="row"><span>Cliente</span><strong><%= order.customer.name %></strong></div>
+    <div class="row"><span>Teléfono</span><strong><%= order.customer.phone %></strong></div>
+    <div class="row"><span>Correo</span><strong><%= order.customer.email %></strong></div>
+    <div class="row"><span>Entrega</span><strong><%= order.deliveryType === 'recogida' ? 'Recogida en sucursal' : 'Domicilio' %></strong></div>
+    <% if (order.deliveryType === 'recogida') { %>
+      <div class="row"><span>Sucursal</span><strong><%= order.branch ? order.branch.name : '' %></strong></div>
+      <% if (order.branch && order.branch.address) { %>
+        <div class="row"><span>Dirección</span><strong><%= order.branch.address %></strong></div>
+      <% } %>
+      <% if (order.pickupAt) { %>
+        <div class="row"><span>Horario</span><strong><%= formatDateTime(order.pickupAt) %></strong></div>
+      <% } %>
+    <% } else if (order.address) { %>
+      <div class="row"><span>Dirección</span><strong><%= order.address.line %> <%= order.address.number %><%= order.address.interior ? ` int. ${order.address.interior}` : '' %><br><%= order.address.neighborhood %>, C.P. <%= order.address.postalCode %></strong></div>
+    <% } %>
+
+    <hr class="rule">
+
+    <table class="items">
+      <thead>
+        <tr><th>Producto</th><th class="qty">Cant.</th><th class="amount">Importe</th></tr>
+      </thead>
+      <tbody>
+        <% order.items.forEach((item) => { %>
+          <tr>
+            <td>
+              <%= item.name %>
+              <span class="muted" style="display: block; font-size: 0.68rem;">
+                <%= formatMoney(item.unitPrice) %> c/u<% if (item.unitDiscountPercent > 0) { %> · -<%= formatPercent(item.unitDiscountPercent) %><% } %>
+              </span>
+            </td>
+            <td class="qty"><%= item.quantity %></td>
+            <td class="amount"><%= formatMoney(item.lineTotal) %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+
+    <hr class="rule">
+
+    <div class="row"><span>Subtotal</span><strong><%= formatMoney(order.subtotal) %></strong></div>
+    <div class="row"><span>Descuentos</span><strong>-<%= formatMoney(order.discountTotal) %></strong></div>
+    <div class="row total"><span>Total</span><strong><%= formatMoney(order.total) %></strong></div>
+
+    <hr class="rule">
+
+    <div class="row"><span>Estado del pedido</span><strong><%= order.statusLabel %></strong></div>
+    <% if (order.payment) { %>
+      <div class="row"><span>Pago</span><strong><%= order.payment.methodLabel %></strong></div>
+      <div class="row"><span>Estado del pago</span><strong><%= order.payment.statusLabel %></strong></div>
+      <% if (order.payment.reference) { %>
+        <div class="row"><span>Referencia</span><strong><%= order.payment.reference %></strong></div>
+      <% } %>
+    <% } %>
+
+    <hr class="rule">
+
+    <p class="note">
+      <% if (order.payment && order.payment.method === 'transferencia') { %>
+        El pago por transferencia queda pendiente de validación manual. No transfieras dinero real:
+        esta instalación es una simulación local.
+      <% } else if (order.payment && order.payment.method === 'terminal') { %>
+        El pago con terminal física se realiza al recoger en la sucursal y el personal lo valida antes de entregar.
+      <% } %>
+      Conserva este ticket y presenta el folio al recoger tu pedido.
+    </p>
+
+    <% if (business.phone || business.email) { %>
+      <p class="note center" style="margin-top: 0.75rem;">
+        <%= business.name %><% if (business.phone) { %> · <%= business.phone %><% } %><% if (business.email) { %> · <%= business.email %><% } %>
+      </p>
+    <% } %>
+  </main>
+
+  <div class="actions">
+    <a href="/checkout/confirmacion/<%= encodeURIComponent(order.folio) %><%= accessToken ? '?token=' + encodeURIComponent(accessToken) : '' %>">← Volver al pedido</a>
+    <button type="button" onclick="window.print()">Imprimir ticket</button>
+  </div>
+</body>
+</html>

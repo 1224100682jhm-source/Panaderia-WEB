@@ -120,10 +120,17 @@
         <% } %>
 
         <div class="mt-4 text-right">
-          <span class="inline-block cursor-not-allowed rounded-lg bg-stone-300 px-6 py-3 text-xs font-bold text-stone-600" aria-disabled="true">
-            Proceder al checkout
-          </span>
-          <p class="mt-2 text-xs text-stone-500">El checkout se habilitará en la siguiente etapa del proyecto.</p>
+          <% if (summary.hasUnavailable) { %>
+            <span class="inline-block cursor-not-allowed rounded-lg bg-stone-300 px-6 py-3 text-xs font-bold text-stone-600" aria-disabled="true">
+              Proceder al checkout
+            </span>
+            <p class="mt-2 text-xs text-stone-500">Quita los productos agotados para continuar.</p>
+          <% } else { %>
+            <a href="/checkout/acceso" class="inline-block rounded-lg bg-[#D97706] px-6 py-3 text-xs font-bold text-white hover:bg-[#B45309]">
+              Proceder al checkout
+            </a>
+            <p class="mt-2 text-xs text-stone-500">Puedes comprar como invitado o iniciar sesión.</p>
+          <% } %>
         </div>
       </section>
     <% } %>

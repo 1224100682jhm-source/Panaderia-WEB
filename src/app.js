@@ -6,11 +6,12 @@ const helmet = require('helmet');
 const { createSessionMiddleware } = require('./config/session');
 const routes = require('./routes');
 const flash = require('./middlewares/flash');
+const saveSessionBeforeRedirect = require('./middlewares/sessionPersistence');
 const originCheck = require('./middlewares/origin');
 const { loadUser } = require('./middlewares/auth');
 const { notFound, errorHandler } = require('./middlewares/errors');
 const { formatMoney, formatPercent } = require('./utils/money');
-const { formatDate } = require('./utils/dates');
+const { formatDate, formatDateTime } = require('./utils/dates');
 
 const app = express();
 
@@ -40,6 +41,7 @@ app.use(express.urlencoded({ extended: false, limit: '100kb' }));
 app.use(express.json({ limit: '100kb' }));
 app.use(express.static(path.join(__dirname, '..', 'public')));
 app.use(createSessionMiddleware());
+app.use(saveSessionBeforeRedirect);
 
 app.use((req, res, next) => {
   const cart = req.session && Array.isArray(req.session.cart) ? req.session.cart : [];
@@ -57,6 +59,7 @@ app.use((req, res, next) => {
   res.locals.formatMoney = formatMoney;
   res.locals.formatPercent = formatPercent;
   res.locals.formatDate = formatDate;
+  res.locals.formatDateTime = formatDateTime;
   next();
 });
 

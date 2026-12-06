@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> | Dulces Delicias</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="flex min-h-screen flex-col bg-[#FAF6E9] text-stone-800">
+  <%- include('../partials/public-header') %>
+  <%- include('../partials/checkout-progress', { step: 3 }) %>
+
+  <main class="mx-auto grid w-full max-w-6xl flex-1 gap-6 px-4 py-8 lg:grid-cols-3">
+    <% const selectedMethod = terminalAllowed && values.metodo === 'terminal' ? 'terminal' : 'transferencia'; %>
+    <form action="/checkout/pago" method="post" class="space-y-6 lg:col-span-2" data-checkout-form>
+      <%- include('../partials/flash') %>
+
+      <% if (formError) { %>
+        <div class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800" role="alert"><%= formError %></div>
+      <% } %>
+      <% if (errors && Object.keys(errors).length) { %>
+        <div class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800" role="alert">
+          Revisa los datos del pago para confirmar tu pedido.
+        </div>
+      <% } %>
+
+      <section class="rounded-xl border border-[#F3E8C9] bg-white p-5 shadow-sm">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div class="text-sm">
+            <p class="text-xs font-semibold uppercase tracking-wide text-stone-500">Entrega</p>
+            <% if (contact.entrega === 'recogida') { %>
+              <p class="mt-1 font-semibold text-[#512B11]">🏪 Recogida en sucursal</p>
+              <p class="text-stone-600"><%= branch ? branch.name : 'Sucursal seleccionada' %></p>
+              <p class="text-stone-600"><%= branch ? branch.address : '' %></p>
+              <p class="text-stone-600"><%= contact.horarioLabel || '' %></p>
+            <% } else { %>
+              <p class="mt-1 font-semibold text-[#512B11]">🛵 Envío a domicilio</p>
+              <p class="text-stone-600"><%= contact.calle %> <%= contact.numeroExterior %><%= contact.numeroInterior ? ' int. ' + contact.numeroInterior : '' %>, <%= contact.colonia %>, C.P. <%= contact.codigoPostal %></p>
+              <% if (contact.referencias) { %><p class="text-xs text-stone-500"><%= contact.referencias %></p><% } %>
+            <% } %>
+            <p class="mt-2 text-xs text-stone-500"><%= contact.nombre %> · <%= contact.telefono %> · <%= contact.correo %></p>
+          </div>
+          <a href="/checkout/contacto" class="shrink-0 text-sm font-semibold text-[#B45309] hover:underline">Editar</a>
+        </div>
+      </section>
+
+      <section class="rounded-xl border border-[#F3E8C9] bg-white p-6 shadow-sm">
+        <h1 class="text-lg font-bold text-[#512B11]">Método de pago</h1>
+        <p class="mt-1 text-sm text-stone-500">
+          Elige cómo pagarás. El pedido se guarda como <strong>Recibido</strong> y el pago
+          queda pendiente hasta que el personal lo valide.
+        </p>
+        <% if (errors.metodo) { %><p class="mt-2 text-xs text-red-600"><%= errors.metodo %></p><% } %>
+
+        <div class="mt-4 space-y-3">
+          <label class="flex cursor-pointer items-start gap-3 rounded-xl border-2 border-[#F3E8C9] p-4 transition has-[:checked]:border-[#D97706] has-[:checked]:bg-[#FEF3C7]">
+            <input type="radio" name="metodo" value="transferencia" class="mt-1 accent-amber-600" <%= selectedMethod === 'transferencia' ? 'checked' : '' %> data-payment-toggle>
+            <span class="flex-1">
+              <span class="block font-semibold text-[#512B11]">🏦 Transferencia / depósito</span>
+              <span class="block text-xs text-stone-500">El personal validará el pago antes de iniciar la preparación.</span>
+            </span>
+          </label>
+
+          <% if (terminalAllowed) { %>
+            <label class="flex cursor-pointer items-start gap-3 rounded-xl border-2 border-[#F3E8C9] p-4 transition has-[:checked]:border-[#D97706] has-[:checked]:bg-[#FEF3C7]">
+              <input type="radio" name="metodo" value="terminal" class="mt-1 accent-amber-600" <%= selectedMethod === 'terminal' ? 'checked' : '' %> data-payment-toggle>
+              <span class="flex-1">
+                <span class="block font-semibold text-[#512B11]">💳 Terminal física en sucursal</span>
+                <span class="block text-xs text-stone-500">Pagas al recoger. El personal registrará y validará el cobro antes de entregar.</span>
+              </span>
+            </label>
+          <% } %>
+        </div>
+
+        <div id="referencia-wrap" class="mt-4 <%= selectedMethod === 'terminal' ? 'hidden' : '' %>">
+          <label for="referencia" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-stone-500">Referencia de transferencia (opcional)</label>
+          <input id="referencia" name="referencia" type="text" maxlength="100" value="<%= values.referencia %>" placeholder="Folio o referencia" class="w-full rounded-lg border <%= errors.referencia ? 'border-red-400' : 'border-stone-300' %> px-3 py-2 text-sm focus:border-[#D97706] focus:outline-none focus:ring-2 focus:ring-[#D97706]">
+          <% if (errors.referencia) { %><p class="mt-1 text-xs text-red-600"><%= errors.referencia %></p><% } %>
+          <p class="mt-1 text-xs text-stone-400">Solo texto. No subas comprobantes ni datos bancarios.</p>
+        </div>
+
+        <div class="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+          <p class="font-semibold">Pago simulado</p>
+          <p class="mt-1"><%= paymentSettings.transferInstructions %></p>
+          <p class="mt-1">No se guardan datos de tarjeta. La terminal física solo se ofrece para recogida.</p>
+        </div>
+
+        <label class="mt-5 flex items-start gap-2 text-xs text-stone-600">
+          <input type="checkbox" name="terminos" value="on" class="mt-0.5 accent-amber-600" <%= values.terminos ? 'checked' : '' %>>
+          <span>Acepto los términos y el aviso de privacidad, y confirmo que los datos de mi pedido son correctos.</span>
+        </label>
+        <% if (errors.terminos) { %><p class="mt-1 text-xs text-red-600"><%= errors.terminos %></p><% } %>
+      </section>
+
+      <input type="hidden" name="submissionId" value="<%= values.submissionId || submissionId %>">
+
+      <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
+        <a href="/checkout/contacto" class="py-2.5 text-center text-sm text-stone-500 hover:text-[#512B11]">← Volver a contacto y entrega</a>
+        <button type="submit" class="rounded-lg bg-[#D97706] px-8 py-2.5 text-sm font-semibold text-white hover:bg-[#B45309]" data-submit-label>
+          Confirmar pedido
+        </button>
+      </div>
+    </form>
+
+    <aside>
+      <div class="sticky top-6 rounded-xl border border-[#F3E8C9] bg-white p-6 shadow-sm">
+        <h2 class="text-lg font-bold text-[#512B11]">Resumen de tu pedido</h2>
+        <ul class="mt-4 divide-y divide-[#F3E8C9] text-sm">
+          <% summary.lines.forEach((line) => { %>
+            <li class="flex items-start justify-between gap-3 py-2">
+              <span class="min-w-0">
+                <span class="block truncate font-medium text-stone-800"><%= line.product.name %></span>
+                <span class="text-xs text-stone-500"><%= line.quantity %> × <%= formatMoney(line.product.finalPrice) %></span>
+              </span>
+              <span class="shrink-0 font-semibold"><%= formatMoney(line.lineTotal) %></span>
+            </li>
+          <% }) %>
+        </ul>
+        <dl class="mt-4 space-y-2 border-t border-[#F3E8C9] pt-4 text-sm">
+          <div class="flex justify-between"><dt class="text-stone-600">Subtotal</dt><dd><%= formatMoney(summary.baseSubtotal) %></dd></div>
+          <div class="flex justify-between"><dt class="text-stone-600">Descuentos</dt><dd class="text-red-700">-<%= formatMoney(summary.discountTotal) %></dd></div>
+          <div class="flex justify-between border-t border-[#F3E8C9] pt-2 text-base font-bold"><dt>Total</dt><dd class="text-[#D97706]"><%= formatMoney(summary.total) %></dd></div>
+        </dl>
+        <p class="mt-3 text-xs text-stone-500">Precios en MXN. Sin impuestos ni costo de envío.</p>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="border-t border-[#F3E8C9] bg-[#FFFDF5] p-4 text-center text-xs text-stone-500">Dulces Delicias · Precios en MXN</footer>
+  <script src="/js/checkout.js"></script>
+</body>
+</html>

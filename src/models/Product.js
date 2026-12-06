@@ -63,14 +63,18 @@ async function list({ categoryId = null, search = '' } = {}) {
   return rows;
 }
 
-async function findById(id, { includeInactive = false } = {}) {
+async function findById(
+  id,
+  { includeInactive = false, client = null } = {},
+) {
   const conditions = ['p.id = $1'];
 
   if (!includeInactive) {
     conditions.push('p.is_active = true');
   }
 
-  const { rows } = await query(
+  const db = client || { query };
+  const { rows } = await db.query(
     `SELECT ${PRODUCT_COLUMNS}
        ${PRODUCT_FROM}
       WHERE ${conditions.join(' AND ')}
@@ -81,16 +85,21 @@ async function findById(id, { includeInactive = false } = {}) {
   return rows[0] || null;
 }
 
-async function findByIds(ids) {
+async function findByIds(
+  ids,
+  { client = null, forUpdate = false } = {},
+) {
   if (!Array.isArray(ids) || ids.length === 0) {
     return [];
   }
 
-  const { rows } = await query(
+  const db = client || { query };
+  const { rows } = await db.query(
     `SELECT ${PRODUCT_COLUMNS}
        ${PRODUCT_FROM}
       WHERE p.id = ANY($1::bigint[])
-      ORDER BY p.id ASC`,
+      ORDER BY p.id ASC
+      ${forUpdate ? 'FOR UPDATE OF p' : ''}`,
     [ids],
   );
 

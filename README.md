@@ -9,7 +9,10 @@ sesión 03 incorporó el acceso real, el registro de clientes, el cierre de sesi
 y la gestión de cuentas del personal en `/admin/personal`. La sesión 04 agregó el
 catálogo público, las categorías, las promociones, el detalle de producto y el
 carrito de sesión en `/catalogo`, `/categorias`, `/promociones`, `/producto/:id`
-y `/carrito`.
+y `/carrito`. La sesión 05 agregó el checkout para invitados y clientes, la
+creación transaccional del pedido, la confirmación y el ticket imprimible en
+`/checkout/acceso`, `/checkout/contacto`, `/checkout/pago`,
+`/checkout/confirmacion/:folio` y `/ticket/:folio`.
 
 ## Requisitos
 

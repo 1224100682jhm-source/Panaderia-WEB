@@ -280,6 +280,10 @@ function remove(session, productId) {
   return { removed: nextLines.length !== lines.length };
 }
 
+function clear(session) {
+  writeLines(session, []);
+}
+
 module.exports = {
   get,
   add,
@@ -287,4 +291,6 @@ module.exports = {
   remove,
   count,
   quantities,
+  lines: readLines,
+  clear,
 };

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> | Dulces Delicias</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="flex min-h-screen flex-col bg-[#FAF6E9] text-stone-800">
+  <%- include('../partials/public-header') %>
+  <%- include('../partials/checkout-progress', { step: 4 }) %>
+
+  <main class="mx-auto w-full max-w-4xl flex-1 space-y-6 px-4 py-8">
+    <%- include('../partials/flash') %>
+
+    <section class="rounded-xl border border-emerald-200 bg-white p-6 text-center shadow-sm">
+      <div class="mx-auto grid h-14 w-14 place-items-center rounded-full bg-emerald-100 text-2xl" aria-hidden="true">✓</div>
+      <h1 class="mt-3 text-2xl font-extrabold text-[#512B11]">¡Pedido registrado!</h1>
+      <p class="mt-2 text-sm text-stone-600">
+        Guardamos tu pedido una sola vez. Conserva el folio para consultarlo o recogerlo.
+      </p>
+      <p class="mt-4 inline-block rounded-lg border-2 border-dashed border-[#D97706] bg-[#FEF3C7] px-5 py-2 text-lg font-black tracking-wide text-[#512B11]">
+        <%= order.folio %>
+      </p>
+      <p class="mt-3 text-xs text-stone-500">Creado el <%= formatDateTime(order.createdAt) %></p>
+    </section>
+
+    <section class="grid gap-4 sm:grid-cols-2">
+      <div class="rounded-xl border border-[#F3E8C9] bg-white p-5 shadow-sm">
+        <h2 class="text-sm font-bold uppercase tracking-wide text-stone-500">Estado del pedido</h2>
+        <p class="mt-2 text-lg font-bold text-[#512B11]"><%= order.statusLabel %></p>
+        <p class="mt-1 text-xs text-stone-500">El personal actualizará el estado conforme avance tu pedido.</p>
+      </div>
+      <div class="rounded-xl border border-[#F3E8C9] bg-white p-5 shadow-sm">
+        <h2 class="text-sm font-bold uppercase tracking-wide text-stone-500">Estado del pago</h2>
+        <% if (order.payment) { %>
+          <p class="mt-2 text-lg font-bold <%= order.payment.status === 'validated' ? 'text-emerald-700' : order.payment.status === 'rejected' ? 'text-red-700' : 'text-amber-700' %>">
+            <%= order.payment.statusLabel %>
+          </p>
+          <p class="mt-1 text-xs text-stone-500"><%= order.payment.methodLabel %> · <%= formatMoney(order.payment.amount) %></p>
+          <% if (order.payment.reference) { %>
+            <p class="mt-1 text-xs text-stone-500">Referencia: <%= order.payment.reference %></p>
+          <% } %>
+        <% } else { %>
+          <p class="mt-2 text-sm text-stone-500">Sin pago registrado.</p>
+        <% } %>
+      </div>
+    </section>
+
+    <section class="rounded-xl border border-[#F3E8C9] bg-white p-6 shadow-sm">
+      <h2 class="text-lg font-bold text-[#512B11]">
+        <%= order.deliveryType === 'recogida' ? 'Recogida en sucursal' : 'Envío a domicilio' %>
+      </h2>
+
+      <% if (order.deliveryType === 'recogida') { %>
+        <p class="mt-2 text-sm font-semibold text-stone-700"><%= order.branch ? order.branch.name : 'Sucursal' %></p>
+        <p class="text-sm text-stone-600"><%= order.branch ? order.branch.address : '' %></p>
+        <% if (order.branch && order.branch.phone) { %><p class="text-sm text-stone-600">Tel. <%= order.branch.phone %></p><% } %>
+        <% if (order.pickupAt) { %>
+          <p class="mt-2 rounded-lg bg-[#FEF3C7] px-3 py-2 text-sm font-semibold text-[#92400E]">
+            Horario elegido: <%= formatDateTime(order.pickupAt) %>
+          </p>
+        <% } %>
+      <% } else if (order.address) { %>
+        <p class="mt-2 text-sm text-stone-700">
+          <%= order.address.line %> <%= order.address.number %><%= order.address.interior ? ` int. ${order.address.interior}` : '' %>
+        </p>
+        <p class="text-sm text-stone-600"><%= order.address.neighborhood %>, C.P. <%= order.address.postalCode %></p>
+        <% if (order.address.references) { %><p class="text-xs text-stone-500">Referencias: <%= order.address.references %></p><% } %>
+      <% } %>
+
+      <p class="mt-3 text-xs text-stone-500">
+        Contacto: <%= order.customer.name %> · <%= order.customer.phone %> · <%= order.customer.email %>
+      </p>
+    </section>
+
+    <section class="overflow-hidden rounded-xl border border-[#F3E8C9] bg-white shadow-sm">
+      <h2 class="border-b border-[#F3E8C9] px-5 py-3 text-sm font-bold uppercase tracking-wide text-stone-500">Productos</h2>
+      <table class="w-full text-sm">
+        <thead class="bg-[#FFFDF5] text-left text-xs uppercase tracking-wide text-stone-500">
+          <tr>
+            <th class="px-5 py-2">Producto</th>
+            <th class="px-3 py-2 text-right">Precio</th>
+            <th class="px-3 py-2 text-right">Cant.</th>
+            <th class="px-5 py-2 text-right">Importe</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#F3E8C9]">
+          <% order.items.forEach((item) => { %>
+            <tr>
+              <td class="px-5 py-3">
+                <span class="block font-medium text-stone-800"><%= item.name %></span>
+                <% if (item.unitDiscountPercent > 0) { %>
+                  <span class="text-xs text-red-700">Descuento <%= formatPercent(item.unitDiscountPercent) %></span>
+                <% } %>
+              </td>
+              <td class="px-3 py-3 text-right"><%= formatMoney(item.unitPrice) %></td>
+              <td class="px-3 py-3 text-right"><%= item.quantity %></td>
+              <td class="px-5 py-3 text-right font-semibold"><%= formatMoney(item.lineTotal) %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+      <dl class="space-y-2 border-t border-[#F3E8C9] px-5 py-4 text-sm">
+        <div class="flex justify-between"><dt class="text-stone-600">Subtotal (precios base)</dt><dd><%= formatMoney(order.subtotal) %></dd></div>
+        <div class="flex justify-between"><dt class="text-stone-600">Descuentos</dt><dd class="text-red-700">-<%= formatMoney(order.discountTotal) %></dd></div>
+        <div class="flex justify-between border-t border-[#F3E8C9] pt-2 text-base font-bold"><dt>Total</dt><dd class="text-[#D97706]"><%= formatMoney(order.total) %></dd></div>
+      </dl>
+      <p class="px-5 pb-4 text-xs text-stone-500">Precios en MXN. Sin impuestos ni costo de envío.</p>
+    </section>
+
+    <section class="rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">
+      <h2 class="font-bold">Siguiente paso</h2>
+      <% if (order.payment && order.payment.method === 'transferencia') { %>
+        <p class="mt-1">
+          Tu pago está <strong>pendiente de validación manual</strong>. El pedido no se prepara
+          hasta que el personal confirme la transferencia.
+        </p>
+        <p class="mt-2 text-xs"><%= paymentSettings.transferInstructions %></p>
+      <% } else if (order.payment && order.payment.method === 'terminal') { %>
+        <p class="mt-1">
+          Pagarás con <strong>terminal física al recoger</strong> en la sucursal. El pedido no se
+          entrega hasta que el personal valide el cobro.
+        </p>
+      <% } else { %>
+        <p class="mt-1">El personal revisará tu pedido y te contactará.</p>
+      <% } %>
+    </section>
+
+    <div class="flex flex-col gap-3 sm:flex-row sm:justify-between">
+      <a href="/catalogo" class="rounded-lg border border-[#D97706] px-5 py-2.5 text-center text-sm font-semibold text-[#B45309] hover:bg-[#FEF3C7]">
+        Seguir comprando
+      </a>
+      <a href="/ticket/<%= encodeURIComponent(order.folio) %><%= accessToken ? '?token=' + encodeURIComponent(accessToken) : '' %>" class="rounded-lg bg-[#D97706] px-5 py-2.5 text-center text-sm font-semibold text-white hover:bg-[#B45309]">
+        Ver e imprimir ticket
+      </a>
+    </div>
+
+    <% if (!isOwner && !isStaff) { %>
+      <section class="rounded-xl border border-[#F3E8C9] bg-white p-5 text-center shadow-sm">
+        <h2 class="text-sm font-bold uppercase tracking-wide text-stone-500">Token de consulta para invitado</h2>
+        <p class="mt-2 break-all rounded-lg bg-stone-100 px-3 py-2 font-mono text-xs text-stone-700"><%= accessToken %></p>
+        <p class="mt-2 text-xs text-stone-500">
+          Guarda este token o el enlace del ticket. Lo necesitas para volver a consultar tu pedido sin crear una cuenta.
+        </p>
+      </section>
+    <% } %>
+  </main>
+
+  <footer class="border-t border-[#F3E8C9] bg-[#FFFDF5] p-4 text-center text-xs text-stone-500">Dulces Delicias · Precios en MXN</footer>
+</body>
+</html>
