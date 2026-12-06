@@ -8,6 +8,7 @@ const authRoutes = require('./auth');
 const checkoutRoutes = require('./checkout');
 const adminRoutes = require('./admin');
 const adminOrderRoutes = require('./admin-orders');
+const adminCatalogRoutes = require('./admin-catalog');
 const { renderForbidden } = require('../middlewares/errors');
 
 const router = express.Router();
@@ -21,5 +22,6 @@ router.use(authRoutes);
 router.use(checkoutRoutes);
 router.use(adminRoutes);
 router.use(adminOrderRoutes);
+router.use(adminCatalogRoutes);
 
 module.exports = router;

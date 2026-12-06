@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inventario de materias primas | Dulces Delicias</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-yellow-50 text-stone-800">
+  <div class="min-h-screen lg:flex">
+    <%- include('../partials/staff-sidebar') %>
+
+    <div class="min-w-0 flex-1 lg:ml-64">
+      <main class="mx-auto max-w-6xl space-y-6 p-4 py-8">
+        <div>
+          <h1 class="text-3xl font-semibold text-amber-900">Inventario de materias primas</h1>
+          <p class="mt-1 text-sm text-stone-500">Controla la cantidad, la unidad y el mínimo configurable de cada insumo. Este inventario es independiente de las existencias de productos vendibles.</p>
+        </div>
+
+        <%- include('../partials/flash') %>
+
+        <section class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div class="rounded-xl border border-yellow-200 bg-white p-4">
+            <p class="text-xs font-semibold uppercase tracking-wide text-stone-500">Insumos activos</p>
+            <p class="mt-1 text-2xl font-semibold text-amber-900"><%= summary.active %></p>
+          </div>
+          <div class="rounded-xl border border-yellow-200 bg-white p-4">
+            <p class="text-xs font-semibold uppercase tracking-wide text-stone-500">Bajo mínimo</p>
+            <p class="mt-1 text-2xl font-semibold <%= summary.low > 0 ? 'text-amber-700' : 'text-amber-900' %>"><%= summary.low %></p>
+          </div>
+          <div class="rounded-xl border border-yellow-200 bg-white p-4">
+            <p class="text-xs font-semibold uppercase tracking-wide text-stone-500">Agotados</p>
+            <p class="mt-1 text-2xl font-semibold <%= summary.out > 0 ? 'text-red-700' : 'text-amber-900' %>"><%= summary.out %></p>
+          </div>
+          <div class="rounded-xl border border-yellow-200 bg-white p-4">
+            <p class="text-xs font-semibold uppercase tracking-wide text-stone-500">Productos bajo mínimo</p>
+            <p class="mt-1 text-2xl font-semibold <%= summary.productsLow > 0 ? 'text-amber-700' : 'text-amber-900' %>"><%= summary.productsLow %></p>
+          </div>
+        </section>
+
+        <% if (alerts.ingredients.length > 0 || alerts.products.length > 0) { %>
+          <section class="rounded-xl border border-amber-300 bg-amber-50 p-5">
+            <h2 class="text-lg font-semibold text-amber-900">Alertas de existencias</h2>
+            <div class="mt-3 grid gap-4 lg:grid-cols-2">
+              <div>
+                <h3 class="text-sm font-semibold text-stone-700">Materias primas</h3>
+                <% if (alerts.ingredients.length === 0) { %>
+                  <p class="mt-1 text-sm text-stone-500">Sin alertas de materias primas.</p>
+                <% } else { %>
+                  <ul class="mt-2 space-y-2 text-sm">
+                    <% alerts.ingredients.forEach((ingredient) => { %>
+                      <li class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white px-3 py-2">
+                        <span><b><%= ingredient.name %></b> · <%= ingredient.quantity %> <%= ingredient.unit %> (mín. <%= ingredient.minQuantity %>)</span>
+                        <span class="rounded-full px-2 py-0.5 text-xs font-semibold <%= ingredient.out ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-800' %>"><%= ingredient.statusLabel %></span>
+                      </li>
+                    <% }) %>
+                  </ul>
+                <% } %>
+              </div>
+              <div>
+                <h3 class="text-sm font-semibold text-stone-700">Productos vendibles</h3>
+                <% if (alerts.products.length === 0) { %>
+                  <p class="mt-1 text-sm text-stone-500">Sin alertas de productos.</p>
+                <% } else { %>
+                  <ul class="mt-2 space-y-2 text-sm">
+                    <% alerts.products.forEach((product) => { %>
+                      <li class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white px-3 py-2">
+                        <span><b><%= product.name %></b> · <%= product.categoryName %> · <%= product.stock %> pzas (mín. <%= product.minStock %>)</span>
+                        <span class="rounded-full px-2 py-0.5 text-xs font-semibold <%= product.stock === 0 ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-800' %>"><%= product.stock === 0 ? 'Agotado' : 'Bajo mínimo' %></span>
+                      </li>
+                    <% }) %>
+                  </ul>
+                <% } %>
+              </div>
+            </div>
+          </section>
+        <% } %>
+
+        <section class="rounded-xl border border-yellow-200 bg-white p-4">
+          <form method="get" action="/admin/inventario" class="grid gap-3 md:grid-cols-[minmax(0,1fr)_12rem_auto]">
+            <div>
+              <label for="q" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-stone-500">Buscar</label>
+              <input id="q" name="q" type="search" value="<%= filters.search %>" placeholder="Nombre o unidad" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+            </div>
+            <div>
+              <label for="estado" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-stone-500">Estado</label>
+              <select id="estado" name="estado" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+                <option value="">Todos</option>
+                <option value="active" <%= filters.status === 'active' ? 'selected' : '' %>>Activos</option>
+                <option value="inactive" <%= filters.status === 'inactive' ? 'selected' : '' %>>Inactivos</option>
+                <option value="low" <%= filters.status === 'low' ? 'selected' : '' %>>Bajo mínimo</option>
+                <option value="out" <%= filters.status === 'out' ? 'selected' : '' %>>Agotados</option>
+              </select>
+            </div>
+            <div class="flex items-end gap-2">
+              <button type="submit" class="rounded-lg bg-stone-800 px-4 py-2 text-sm font-semibold text-white hover:bg-stone-700">Buscar</button>
+              <% if (emptyFilters) { %>
+                <a href="/admin/inventario" class="rounded-lg border border-yellow-300 px-4 py-2 text-sm font-semibold text-amber-900 hover:bg-yellow-50">Limpiar</a>
+              <% } %>
+            </div>
+          </form>
+        </section>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-semibold text-amber-900">Materias primas</h2>
+            <p class="text-sm text-stone-500">Cada movimiento conserva el historial y el usuario que lo registró.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <a href="/admin/inventario?nuevo=1#formulario" class="inline-block rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700">+ Nueva materia prima</a>
+            <a href="/admin/inventario?movimiento=<%= activeIngredients.length ? activeIngredients[0].id : '' %>#movimiento" class="inline-block rounded-lg border border-yellow-300 bg-white px-4 py-2 text-sm font-semibold text-amber-900 hover:bg-yellow-50">Registrar movimiento</a>
+          </div>
+        </div>
+
+        <section class="overflow-x-auto rounded-xl border border-yellow-200 bg-white">
+          <% if (ingredients.length === 0) { %>
+            <div class="p-8 text-center">
+              <p class="font-semibold text-stone-700"><%= emptyFilters ? 'No se encontraron materias primas con esos filtros.' : 'Aún no hay materias primas registradas.' %></p>
+              <p class="mt-1 text-sm text-stone-500"><%= emptyFilters ? 'Prueba con otra búsqueda o limpia los filtros.' : 'Registra el primer insumo para controlar su existencia.' %></p>
+              <div class="mt-4 flex justify-center gap-2">
+                <% if (emptyFilters) { %>
+                  <a href="/admin/inventario" class="rounded-lg border border-yellow-300 px-4 py-2 text-sm font-semibold text-amber-900 hover:bg-yellow-50">Limpiar filtros</a>
+                <% } %>
+                <a href="/admin/inventario?nuevo=1#formulario" class="rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700">Crear materia prima</a>
+              </div>
+            </div>
+          <% } else { %>
+            <table class="w-full text-left text-sm">
+              <thead class="border-b border-yellow-200 text-stone-500">
+                <tr>
+                  <th class="p-4 font-medium">Materia prima</th>
+                  <th class="p-4 font-medium">Existencia</th>
+                  <th class="p-4 font-medium">Mínimo</th>
+                  <th class="p-4 font-medium">Nivel</th>
+                  <th class="p-4 font-medium">Estado</th>
+                  <th class="p-4 font-medium">Acciones</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-yellow-100">
+                <% ingredients.forEach((ingredient) => { const barColor = ingredient.out ? 'bg-red-500' : ingredient.low ? 'bg-amber-500' : 'bg-emerald-600'; %>
+                  <tr class="hover:bg-yellow-50">
+                    <td class="p-4">
+                      <div class="font-medium"><%= ingredient.name %></div>
+                      <div class="text-xs text-stone-400"><%= ingredient.unit %></div>
+                    </td>
+                    <td class="p-4 font-semibold <%= ingredient.out ? 'text-red-700' : ingredient.low ? 'text-amber-700' : '' %>"><%= ingredient.quantity %> <%= ingredient.unit %></td>
+                    <td class="p-4"><%= ingredient.minQuantity %> <%= ingredient.unit %></td>
+                    <td class="p-4">
+                      <div class="h-2.5 min-w-[90px] rounded-full bg-yellow-100">
+                        <div class="h-full rounded-full <%= barColor %>" style="width: <%= Math.min(100, ingredient.levelPercent) %>%"></div>
+                      </div>
+                      <div class="mt-1 text-xs text-stone-500"><%= ingredient.levelPercent %>% del mínimo</div>
+                    </td>
+                    <td class="p-4">
+                      <span class="rounded-full px-3 py-1 text-xs font-semibold <%= !ingredient.isActive ? 'bg-stone-200 text-stone-700' : ingredient.out ? 'bg-red-100 text-red-700' : ingredient.low ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800' %>"><%= ingredient.isActive ? ingredient.statusLabel : 'Inactivo' %></span>
+                    </td>
+                    <td class="p-4">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <a href="/admin/inventario?movimiento=<%= ingredient.id %>#movimiento" class="rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-700">Movimiento</a>
+                        <a href="/admin/inventario?editar=<%= ingredient.id %>#formulario" class="rounded-lg bg-indigo-700 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-800">Editar</a>
+                        <form action="/admin/inventario/<%= ingredient.id %>/estado" method="post" data-confirm="¿Seguro que quieres <%= ingredient.isActive ? 'desactivar' : 'activar' %> <%= ingredient.name %>?">
+                          <input type="hidden" name="redirectTo" value="<%= currentUrl %>">
+                          <button type="submit" class="rounded-lg px-3 py-2 text-sm font-semibold text-white <%= ingredient.isActive ? 'bg-red-600 hover:bg-red-700' : 'bg-emerald-600 hover:bg-emerald-700' %>"><%= ingredient.isActive ? 'Desactivar' : 'Activar' %></button>
+                        </form>
+                      </div>
+                    </td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          <% } %>
+        </section>
+
+        <% if (total > 0) { %>
+          <div class="flex flex-wrap items-center justify-between gap-3 text-sm text-stone-600">
+            <p>Mostrando <%= from %>–<%= to %> de <%= total %> materias primas.</p>
+            <% if (totalPages > 1) { %>
+              <div class="flex items-center gap-2">
+                <% if (prevUrl) { %>
+                  <a href="<%= prevUrl %>" class="rounded-lg border border-yellow-300 px-3 py-2 font-semibold text-amber-900 hover:bg-yellow-50">Anterior</a>
+                <% } %>
+                <span class="px-2">Página <%= page %> de <%= totalPages %></span>
+                <% if (nextUrl) { %>
+                  <a href="<%= nextUrl %>" class="rounded-lg border border-yellow-300 px-3 py-2 font-semibold text-amber-900 hover:bg-yellow-50">Siguiente</a>
+                <% } %>
+              </div>
+            <% } %>
+          </div>
+        <% } %>
+
+        <% if (ingredientForm.open) { %>
+          <section id="formulario" class="rounded-xl border border-amber-300 bg-white p-6">
+            <div class="mb-5 flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 class="text-xl font-semibold text-amber-900"><%= ingredientForm.mode === 'edit' ? 'Editar materia prima' : 'Nueva materia prima' %></h2>
+                <p class="text-sm text-stone-500"><%= ingredientForm.mode === 'edit' ? 'La cantidad solo cambia mediante movimientos para conservar el historial.' : 'La cantidad inicial genera un movimiento de entrada.' %></p>
+              </div>
+              <a href="/admin/inventario" class="rounded-lg border border-yellow-300 px-3 py-2 text-sm font-semibold text-amber-900 hover:bg-yellow-50">Cerrar</a>
+            </div>
+
+            <% if (ingredientForm.formError) { %>
+              <p role="alert" class="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"><%= ingredientForm.formError %></p>
+            <% } %>
+
+            <form action="<%= ingredientForm.mode === 'edit' ? `/admin/inventario/${ingredientForm.editingIngredient.id}` : '/admin/inventario' %>" method="post" class="space-y-4">
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div class="sm:col-span-2">
+                  <label for="ingredient-name" class="mb-1 block text-sm font-medium text-stone-700">Nombre</label>
+                  <input id="ingredient-name" name="name" type="text" value="<%= ingredientForm.values.name %>" required maxlength="100" class="w-full rounded-lg border <%= ingredientForm.errors.name ? 'border-red-400' : 'border-stone-300' %> px-3 py-2.5 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+                  <% if (ingredientForm.errors.name) { %><p class="mt-1 text-xs text-red-600"><%= ingredientForm.errors.name %></p><% } %>
+                </div>
+                <div>
+                  <label for="ingredient-unit" class="mb-1 block text-sm font-medium text-stone-700">Unidad</label>
+                  <input id="ingredient-unit" name="unit" type="text" value="<%= ingredientForm.values.unit %>" required maxlength="10" placeholder="kg, g, L, ml, pza" class="w-full rounded-lg border <%= ingredientForm.errors.unit ? 'border-red-400' : 'border-stone-300' %> px-3 py-2.5 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+                  <% if (ingredientForm.errors.unit) { %><p class="mt-1 text-xs text-red-600"><%= ingredientForm.errors.unit %></p><% } %>
+                </div>
+                <div>
+                  <label for="ingredient-min" class="mb-1 block text-sm font-medium text-stone-700">Mínimo configurable</label>
+                  <input id="ingredient-min" name="minQuantity" type="number" min="0" max="999999999" step="0.001" value="<%= ingredientForm.values.minQuantity %>" required class="w-full rounded-lg border <%= ingredientForm.errors.minQuantity ? 'border-red-400' : 'border-stone-300' %> px-3 py-2.5 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+                  <% if (ingredientForm.errors.minQuantity) { %><p class="mt-1 text-xs text-red-600"><%= ingredientForm.errors.minQuantity %></p><% } %>
+                </div>
+                <% if (ingredientForm.mode === 'create') { %>
+                  <div class="sm:col-span-2">
+                    <label for="ingredient-quantity" class="mb-1 block text-sm font-medium text-stone-700">Cantidad inicial</label>
+                    <input id="ingredient-quantity" name="quantity" type="number" min="0" max="999999999" step="0.001" value="<%= ingredientForm.values.quantity %>" required class="w-full rounded-lg border <%= ingredientForm.errors.quantity ? 'border-red-400' : 'border-stone-300' %> px-3 py-2.5 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+                    <% if (ingredientForm.errors.quantity) { %><p class="mt-1 text-xs text-red-600"><%= ingredientForm.errors.quantity %></p><% } %>
+                  </div>
+                <% } else { %>
+                  <div class="sm:col-span-2 rounded-lg bg-yellow-50 p-3 text-sm text-stone-600">
+                    Existencia actual: <b><%= ingredientForm.editingIngredient.quantity %> <%= ingredientForm.editingIngredient.unit %></b>. Usa un movimiento para modificarla.
+                  </div>
+                <% } %>
+              </div>
+
+              <div class="flex flex-wrap justify-end gap-2">
+                <a href="/admin/inventario" class="rounded-lg border border-yellow-300 px-4 py-2 text-sm font-semibold text-amber-900 hover:bg-yellow-50">Cancelar</a>
+                <button type="submit" class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700"><%= ingredientForm.mode === 'edit' ? 'Guardar cambios' : 'Crear materia prima' %></button>
+              </div>
+            </form>
+          </section>
+        <% } %>
+
+        <% if (movementForm.open) { %>
+          <section id="movimiento" class="rounded-xl border border-amber-300 bg-white p-6">
+            <div class="mb-5 flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 class="text-xl font-semibold text-amber-900">Registrar movimiento</h2>
+                <p class="text-sm text-stone-500">Entrada suma, salida y merma restan, y ajuste fija la nueva existencia. Todo queda en el historial.</p>
+              </div>
+              <a href="/admin/inventario" class="rounded-lg border border-yellow-300 px-3 py-2 text-sm font-semibold text-amber-900 hover:bg-yellow-50">Cerrar</a>
+            </div>
+
+            <% if (movementForm.formError) { %>
+              <p role="alert" class="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"><%= movementForm.formError %></p>
+            <% } %>
+
+            <% if (activeIngredients.length === 0) { %>
+              <p class="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">No hay materias primas activas. Crea o activa una para registrar movimientos.</p>
+            <% } else { %>
+              <form action="/admin/inventario/movimientos" method="post" class="space-y-4">
+                <div class="grid gap-4 sm:grid-cols-2">
+                  <div class="sm:col-span-2">
+                    <label for="movement-ingredient" class="mb-1 block text-sm font-medium text-stone-700">Materia prima</label>
+                    <select id="movement-ingredient" name="ingredientId" required class="w-full rounded-lg border <%= movementForm.errors.ingredientId ? 'border-red-400' : 'border-stone-300' %> px-3 py-2.5 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+                      <option value="">Selecciona una materia prima</option>
+                      <% activeIngredients.forEach((ingredient) => { %>
+                        <option value="<%= ingredient.id %>" <%= String(movementForm.values.ingredientId) === String(ingredient.id) ? 'selected' : '' %>><%= ingredient.name %> · <%= ingredient.quantity %> <%= ingredient.unit %> (mín. <%= ingredient.minQuantity %>)</option>
+                      <% }) %>
+                    </select>
+                    <% if (movementForm.errors.ingredientId) { %><p class="mt-1 text-xs text-red-600"><%= movementForm.errors.ingredientId %></p><% } %>
+                  </div>
+                  <div>
+                    <label for="movement-type" class="mb-1 block text-sm font-medium text-stone-700">Tipo</label>
+                    <select id="movement-type" name="type" class="w-full rounded-lg border <%= movementForm.errors.type ? 'border-red-400' : 'border-stone-300' %> px-3 py-2.5 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+                      <option value="entrada" <%= movementForm.values.type === 'entrada' ? 'selected' : '' %>>Entrada</option>
+                      <option value="salida" <%= movementForm.values.type === 'salida' ? 'selected' : '' %>>Salida</option>
+                      <option value="merma" <%= movementForm.values.type === 'merma' ? 'selected' : '' %>>Merma</option>
+                      <option value="ajuste" <%= movementForm.values.type === 'ajuste' ? 'selected' : '' %>>Ajuste (nueva existencia)</option>
+                    </select>
+                    <% if (movementForm.errors.type) { %><p class="mt-1 text-xs text-red-600"><%= movementForm.errors.type %></p><% } %>
+                  </div>
+                  <div>
+                    <label for="movement-quantity" class="mb-1 block text-sm font-medium text-stone-700">Cantidad</label>
+                    <input id="movement-quantity" name="quantity" type="number" min="0" max="999999999" step="0.001" value="<%= movementForm.values.quantity %>" required class="w-full rounded-lg border <%= movementForm.errors.quantity ? 'border-red-400' : 'border-stone-300' %> px-3 py-2.5 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+                    <% if (movementForm.errors.quantity) { %><p class="mt-1 text-xs text-red-600"><%= movementForm.errors.quantity %></p><% } else { %><p class="mt-1 text-xs text-stone-500">En un ajuste, escribe la existencia final.</p><% } %>
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label for="movement-reason" class="mb-1 block text-sm font-medium text-stone-700">Motivo (opcional)</label>
+                    <input id="movement-reason" name="reason" type="text" maxlength="200" value="<%= movementForm.values.reason %>" class="w-full rounded-lg border <%= movementForm.errors.reason ? 'border-red-400' : 'border-stone-300' %> px-3 py-2.5 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+                    <% if (movementForm.errors.reason) { %><p class="mt-1 text-xs text-red-600"><%= movementForm.errors.reason %></p><% } %>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap justify-end gap-2">
+                  <a href="/admin/inventario" class="rounded-lg border border-yellow-300 px-4 py-2 text-sm font-semibold text-amber-900 hover:bg-yellow-50">Cancelar</a>
+                  <button type="submit" class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700">Registrar movimiento</button>
+                </div>
+              </form>
+            <% } %>
+          </section>
+        <% } %>
+
+        <section class="rounded-xl border border-yellow-200 bg-white">
+          <div class="border-b border-yellow-200 p-5">
+            <h2 class="text-xl font-semibold text-amber-900">Movimientos recientes</h2>
+            <p class="text-sm text-stone-500">Auditoría de las últimas entradas, salidas, mermas y ajustes.</p>
+          </div>
+          <% if (recentMovements.length === 0) { %>
+            <div class="p-6 text-center text-sm text-stone-500">Todavía no hay movimientos registrados.</div>
+          <% } else { %>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="border-b border-yellow-200 text-stone-500">
+                  <tr>
+                    <th class="p-4 font-medium">Fecha</th>
+                    <th class="p-4 font-medium">Materia prima</th>
+                    <th class="p-4 font-medium">Tipo</th>
+                    <th class="p-4 font-medium">Cambio</th>
+                    <th class="p-4 font-medium">Resultado</th>
+                    <th class="p-4 font-medium">Registró</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-yellow-100">
+                  <% recentMovements.forEach((movement) => { const typeClass = movement.type === 'entrada' ? 'bg-emerald-100 text-emerald-800' : movement.type === 'salida' ? 'bg-sky-100 text-sky-800' : movement.type === 'merma' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-800'; %>
+                    <tr class="hover:bg-yellow-50">
+                      <td class="p-4 text-xs text-stone-600"><%= formatDateTime(movement.createdAt) %></td>
+                      <td class="p-4 font-medium"><%= movement.ingredientName %></td>
+                      <td class="p-4"><span class="rounded-full px-2 py-0.5 text-xs font-semibold <%= typeClass %>"><%= movement.typeLabel %></span></td>
+                      <td class="p-4"><%= movement.quantity %> <%= movement.unit %><%= movement.reason ? ` · ${movement.reason}` : '' %></td>
+                      <td class="p-4"><%= movement.previousQuantity %> → <b><%= movement.resultingQuantity %></b> <%= movement.unit %></td>
+                      <td class="p-4 text-xs text-stone-600"><%= movement.createdByName %></td>
+                    </tr>
+                  <% }) %>
+                </tbody>
+              </table>
+            </div>
+          <% } %>
+        </section>
+      </main>
+      <footer class="border-t border-yellow-200 p-5 text-center text-xs text-stone-500">
+        Panel Administrativo · Inventario · Dulces Delicias
+      </footer>
+    </div>
+  </div>
+  <script src="/js/confirm.js"></script>
+</body>
+</html>

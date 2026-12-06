@@ -20,6 +20,9 @@ function priceProduct(row) {
   const discountPercent = round2(bestDiscount(row));
   const finalPrice = round2(basePrice * (1 - discountPercent / 100));
   const stock = Math.max(0, Number.parseInt(row.stock, 10) || 0);
+  const minStock = Math.max(0, Number.parseInt(row.min_stock, 10) || 0);
+  const isActive = row.is_active !== false;
+  const categoryActive = row.category_active !== false;
 
   return {
     id: Number(row.id),
@@ -28,6 +31,7 @@ function priceProduct(row) {
     description: row.description || '',
     categoryId: Number(row.category_id),
     categoryName: row.category_name || '',
+    categoryActive,
     basePrice,
     discountPercent,
     discountAmount: round2(basePrice - finalPrice),
@@ -35,11 +39,13 @@ function priceProduct(row) {
     hasDiscount: discountPercent > 0,
     promotionName: row.promotion_name || null,
     stock,
-    minStock: Math.max(0, Number.parseInt(row.min_stock, 10) || 0),
-    available: row.is_active !== false && stock > 0,
-    isActive: row.is_active !== false,
+    minStock,
+    stockLow: stock <= minStock,
+    available: isActive && categoryActive && stock > 0,
+    isActive,
     isSeasonal: row.is_seasonal === true,
     imageUrl: row.image_url || '',
+    createdAt: row.created_at || null,
   };
 }
 

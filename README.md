@@ -16,7 +16,9 @@ creación transaccional del pedido, la confirmación y el ticket imprimible en
 operación interna de pedidos en `/admin/pedidos`: consulta de pedidos activos,
 validación manual de pagos, asignación de repartidor, transiciones de
 preparación/entrega, descuento transaccional de stock al aceptar e historial de
-cambios.
+cambios. La sesión 07 agregó la administración del catálogo y del inventario de
+materias primas en `/admin/productos`, `/admin/categorias`, `/admin/precios`,
+`/admin/promociones` y `/admin/inventario`.
 
 ## Requisitos
 
@@ -234,6 +236,66 @@ Reglas aplicadas:
   pedido y queda registrado para revisión.
 - Un repartidor debe estar asignado antes de marcar un pedido a domicilio como
   `En camino`.
+
+Pruebas de esta etapa:
+
+```powershell
+docker compose build backend
+docker compose run --rm backend npm test
+```
+
+## Administración de catálogo e inventario
+
+La sesión 07 incorporó las pantallas internas para que solo el rol
+`administrador` gestione productos, categorías, precios, promociones y materias
+primas. El catálogo público sigue siendo la vista de consulta y refleja los
+cambios de existencia y estado.
+
+| Método | Ruta | Acceso | Resultado |
+|---|---|---|---|
+| GET | `/admin/productos` | Administrador | Lista con búsqueda, categoría, estado, existencias, precio final y paginación |
+| POST | `/admin/productos` | Administrador | Crea un producto con SKU único y datos validados |
+| POST | `/admin/productos/:id` | Administrador | Edita nombre, categoría, precio, descuento, existencias y mínimo |
+| POST | `/admin/productos/:id/estado` | Administrador | Activa o desactiva el producto sin borrar historial |
+| GET | `/admin/categorias` | Administrador | Lista con búsqueda, estado y conteo de productos |
+| POST | `/admin/categorias` | Administrador | Crea una categoría con nombre único |
+| POST | `/admin/categorias/:id` | Administrador | Edita nombre y descripción |
+| POST | `/admin/categorias/:id/estado` | Administrador | Activa o desactiva la categoría |
+| GET | `/admin/precios` | Administrador | Lista de precios y resumen de promociones registradas |
+| POST | `/admin/precios/:id` | Administrador | Actualiza precio base y descuento propio |
+| GET | `/admin/promociones` | Administrador | Lista con búsqueda, estado, objetivo y vigencia |
+| POST | `/admin/promociones` | Administrador | Crea una promoción por producto o categoría |
+| POST | `/admin/promociones/:id` | Administrador | Edita nombre, descuento, objetivo y fechas |
+| POST | `/admin/promociones/:id/estado` | Administrador | Activa o pausa la promoción |
+| GET | `/admin/inventario` | Administrador | Materias primas, alertas, movimientos recientes y resumen |
+| POST | `/admin/inventario` | Administrador | Crea una materia prima con cantidad inicial y mínimo |
+| POST | `/admin/inventario/:id` | Administrador | Edita nombre, unidad y mínimo |
+| POST | `/admin/inventario/:id/estado` | Administrador | Activa o desactiva la materia prima |
+| POST | `/admin/inventario/movimientos` | Administrador | Registra entrada, salida, merma o ajuste con auditoría |
+
+Reglas aplicadas:
+
+- Solo `administrador` accede a estas rutas; el resto recibe `403` y un invitado
+  se redirige a `/iniciar-sesion` con `returnTo`.
+- El SKU y el nombre de categoría son únicos. El precio base debe ser mayor o
+  igual a cero, el descuento de producto o promoción debe estar entre 0 y 100 %,
+  y las existencias son enteros no negativos.
+- Productos y categorías se desactivan, no se eliminan. Desactivar una categoría
+  oculta sus productos del catálogo público.
+- La disponibilidad pública depende del estado del producto, del estado de su
+  categoría y de `stock > 0`. Un producto sin existencias se muestra como
+  `AGOTADO` y no se puede agregar al carrito.
+- El precio final aplica el mayor descuento válido entre el descuento propio y la
+  mejor promoción vigente, sin acumular, y redondea a dos decimales.
+- Las promociones tienen exactamente un objetivo (producto o categoría) y una
+  fecha de fin posterior a la de inicio.
+- Las materias primas tienen cantidad, unidad y mínimo configurables. Los
+  movimientos `entrada`, `salida`, `merma` y `ajuste` se guardan en
+  `inventory_movements` con cantidades anterior y resultante, motivo, usuario y
+  fecha; las salidas no pueden superar la existencia.
+- El inventario de materias primas es independiente del stock de productos
+  vendibles: no se derivan recetas ni se mezclan ambas existencias.
+- No se agregaron cancelaciones, reembolsos, impuestos, envíos ni pagos en línea.
 
 Pruebas de esta etapa:
 

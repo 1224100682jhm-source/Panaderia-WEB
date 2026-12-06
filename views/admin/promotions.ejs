@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Promociones | Dulces Delicias</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-yellow-50 text-stone-800">
+  <div class="min-h-screen lg:flex">
+    <%- include('../partials/staff-sidebar') %>
+
+    <div class="min-w-0 flex-1 lg:ml-64">
+      <main class="mx-auto max-w-6xl space-y-6 p-4 py-8">
+        <div>
+          <h1 class="text-3xl font-semibold text-amber-900">Promociones</h1>
+          <p class="mt-1 text-sm text-stone-500">Crea descuentos con vigencia para un producto o una categoría completa. Solo se aplica la mejor promoción vigente y nunca se acumula.</p>
+        </div>
+
+        <%- include('../partials/flash') %>
+
+        <section class="rounded-xl border border-yellow-200 bg-white p-4">
+          <form method="get" action="/admin/promociones" class="grid gap-3 md:grid-cols-[minmax(0,1fr)_11rem_11rem_auto]">
+            <div>
+              <label for="q" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-stone-500">Buscar</label>
+              <input id="q" name="q" type="search" value="<%= filters.search %>" placeholder="Nombre, producto o categoría" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+            </div>
+            <div>
+              <label for="estado" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-stone-500">Estado</label>
+              <select id="estado" name="estado" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+                <option value="">Todas</option>
+                <option value="active" <%= filters.status === 'active' ? 'selected' : '' %>>Vigentes</option>
+                <option value="scheduled" <%= filters.status === 'scheduled' ? 'selected' : '' %>>Programadas</option>
+                <option value="expired" <%= filters.status === 'expired' ? 'selected' : '' %>>Vencidas</option>
+                <option value="paused" <%= filters.status === 'paused' ? 'selected' : '' %>>Pausadas</option>
+              </select>
+            </div>
+            <div>
+              <label for="tipo" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-stone-500">Objetivo</label>
+              <select id="tipo" name="tipo" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+                <option value="">Todos</option>
+                <option value="producto" <%= filters.targetType === 'producto' ? 'selected' : '' %>>Producto</option>
+                <option value="categoria" <%= filters.targetType === 'categoria' ? 'selected' : '' %>>Categoría</option>
+              </select>
+            </div>
+            <div class="flex items-end gap-2">
+              <button type="submit" class="rounded-lg bg-stone-800 px-4 py-2 text-sm font-semibold text-white hover:bg-stone-700">Buscar</button>
+              <% if (emptyFilters) { %>
+                <a href="/admin/promociones" class="rounded-lg border border-yellow-300 px-4 py-2 text-sm font-semibold text-amber-900 hover:bg-yellow-50">Limpiar</a>
+              <% } %>
+            </div>
+          </form>
+        </section>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-semibold text-amber-900">Promociones registradas</h2>
+            <p class="text-sm text-stone-500">Pausar una promoción la conserva para reutilizarla después.</p>
+          </div>
+          <a href="/admin/promociones?nuevo=1#formulario" class="inline-block rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700">+ Nueva promoción</a>
+        </div>
+
+        <section class="overflow-x-auto rounded-xl border border-yellow-200 bg-white">
+          <% if (promotions.length === 0) { %>
+            <div class="p-8 text-center">
+              <p class="font-semibold text-stone-700"><%= emptyFilters ? 'No se encontraron promociones con esos filtros.' : 'Aún no hay promociones registradas.' %></p>
+              <p class="mt-1 text-sm text-stone-500"><%= emptyFilters ? 'Prueba con otra búsqueda o limpia los filtros.' : 'Crea la primera promoción para ofrecer un descuento.' %></p>
+              <div class="mt-4 flex justify-center gap-2">
+                <% if (emptyFilters) { %>
+                  <a href="/admin/promociones" class="rounded-lg border border-yellow-300 px-4 py-2 text-sm font-semibold text-amber-900 hover:bg-yellow-50">Limpiar filtros</a>
+                <% } %>
+                <a href="/admin/promociones?nuevo=1#formulario" class="rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700">Crear promoción</a>
+              </div>
+            </div>
+          <% } else { %>
+            <table class="w-full text-left text-sm">
+              <thead class="border-b border-yellow-200 text-stone-500">
+                <tr>
+                  <th class="p-4 font-medium">Promoción</th>
+                  <th class="p-4 font-medium">Objetivo</th>
+                  <th class="p-4 font-medium">Descuento</th>
+                  <th class="p-4 font-medium">Vigencia</th>
+                  <th class="p-4 font-medium">Estado</th>
+                  <th class="p-4 font-medium">Acciones</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-yellow-100">
+                <% promotions.forEach((promotion) => { const statusClass = promotion.status === 'active' ? 'bg-emerald-100 text-emerald-800' : promotion.status === 'scheduled' ? 'bg-sky-100 text-sky-800' : promotion.status === 'expired' ? 'bg-stone-200 text-stone-700' : 'bg-amber-100 text-amber-800'; %>
+                  <tr class="align-top hover:bg-yellow-50">
+                    <td class="p-4">
+                      <div class="font-medium"><%= promotion.name %></div>
+                      <% if (promotion.description) { %><div class="text-xs text-stone-500"><%= promotion.description %></div><% } %>
+                    </td>
+                    <td class="p-4">
+                      <div><%= promotion.targetName %></div>
+                      <div class="text-xs text-stone-500"><%= promotion.targetType === 'producto' ? 'Producto' : 'Categoría' %><%= promotion.targetAvailable ? '' : ' · no disponible' %></div>
+                    </td>
+                    <td class="p-4 font-semibold"><%= formatPercent(promotion.discountPercent) %></td>
+                    <td class="p-4 text-xs text-stone-600"><%= formatDateTime(promotion.startsAt) %><br>al <%= formatDateTime(promotion.endsAt) %></td>
+                    <td class="p-4"><span class="rounded-full px-3 py-1 text-xs font-semibold <%= statusClass %>"><%= promotion.statusLabel %></span></td>
+                    <td class="p-4">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <a href="/admin/promociones?editar=<%= promotion.id %>#formulario" class="rounded-lg bg-indigo-700 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-800">Editar</a>
+                        <form action="/admin/promociones/<%= promotion.id %>/estado" method="post" data-confirm="¿Seguro que quieres <%= promotion.isActive ? 'pausar' : 'activar' %> la promoción <%= promotion.name %>?">
+                          <input type="hidden" name="redirectTo" value="<%= currentUrl %>">
+                          <button type="submit" class="rounded-lg px-3 py-2 text-sm font-semibold text-white <%= promotion.isActive ? 'bg-amber-600 hover:bg-amber-700' : 'bg-emerald-600 hover:bg-emerald-700' %>"><%= promotion.isActive ? 'Pausar' : 'Activar' %></button>
+                        </form>
+                      </div>
+                    </td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          <% } %>
+        </section>
+
+        <% if (form.open) { %>
+          <section id="formulario" class="rounded-xl border border-amber-300 bg-white p-6">
+            <div class="mb-5 flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 class="text-xl font-semibold text-amber-900"><%= form.mode === 'edit' ? 'Editar promoción' : 'Nueva promoción' %></h2>
+                <p class="text-sm text-stone-500"><%= form.mode === 'edit' ? 'Actualiza la vigencia o el descuento de la promoción.' : 'Define un descuento con fecha de inicio y fin.' %></p>
+              </div>
+              <a href="/admin/promociones" class="rounded-lg border border-yellow-300 px-3 py-2 text-sm font-semibold text-amber-900 hover:bg-yellow-50">Cerrar</a>
+            </div>
+
+            <% if (form.formError) { %>
+              <p role="alert" class="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"><%= form.formError %></p>
+            <% } %>
+
+            <form action="<%= form.mode === 'edit' ? `/admin/promociones/${form.editingPromotion.id}` : '/admin/promociones' %>" method="post" class="space-y-4">
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div class="sm:col-span-2">
+                  <label for="promotion-name" class="mb-1 block text-sm font-medium text-stone-700">Nombre</label>
+                  <input id="promotion-name" name="name" type="text" value="<%= form.values.name %>" required maxlength="120" class="w-full rounded-lg border <%= form.errors.name ? 'border-red-400' : 'border-stone-300' %> px-3 py-2.5 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+                  <% if (form.errors.name) { %><p class="mt-1 text-xs text-red-600"><%= form.errors.name %></p><% } %>
+                </div>
+                <div class="sm:col-span-2">
+                  <label for="promotion-description" class="mb-1 block text-sm font-medium text-stone-700">Descripción</label>
+                  <textarea id="promotion-description" name="description" rows="2" maxlength="500" class="w-full rounded-lg border <%= form.errors.description ? 'border-red-400' : 'border-stone-300' %> px-3 py-2.5 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200"><%= form.values.description %></textarea>
+                  <% if (form.errors.description) { %><p class="mt-1 text-xs text-red-600"><%= form.errors.description %></p><% } %>
+                </div>
+                <div>
+                  <label for="promotion-discount" class="mb-1 block text-sm font-medium text-stone-700">Descuento (%)</label>
+                  <input id="promotion-discount" name="discountPercent" type="number" min="0" max="100" step="0.01" value="<%= form.values.discountPercent %>" required class="w-full rounded-lg border <%= form.errors.discountPercent ? 'border-red-400' : 'border-stone-300' %> px-3 py-2.5 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+                  <% if (form.errors.discountPercent) { %><p class="mt-1 text-xs text-red-600"><%= form.errors.discountPercent %></p><% } %>
+                </div>
+                <div>
+                  <label for="promotion-target-type" class="mb-1 block text-sm font-medium text-stone-700">Aplica a</label>
+                  <select id="promotion-target-type" name="targetType" class="w-full rounded-lg border <%= form.errors.targetType ? 'border-red-400' : 'border-stone-300' %> px-3 py-2.5 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+                    <option value="producto" <%= form.values.targetType === 'producto' ? 'selected' : '' %>>Un producto</option>
+                    <option value="categoria" <%= form.values.targetType === 'categoria' ? 'selected' : '' %>>Una categoría completa</option>
+                  </select>
+                  <% if (form.errors.targetType) { %><p class="mt-1 text-xs text-red-600"><%= form.errors.targetType %></p><% } %>
+                </div>
+                <div data-target="producto" class="<%= form.values.targetType === 'producto' ? '' : 'hidden' %>">
+                  <label for="promotion-product" class="mb-1 block text-sm font-medium text-stone-700">Producto</label>
+                  <select id="promotion-product" name="targetProductId" class="w-full rounded-lg border <%= form.errors.targetProductId ? 'border-red-400' : 'border-stone-300' %> px-3 py-2.5 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+                    <option value="">Selecciona un producto</option>
+                    <% products.forEach((product) => { %>
+                      <option value="<%= product.id %>" <%= String(form.values.targetProductId) === String(product.id) ? 'selected' : '' %>><%= product.name %> (<%= product.sku %>)</option>
+                    <% }) %>
+                  </select>
+                  <% if (form.errors.targetProductId) { %><p class="mt-1 text-xs text-red-600"><%= form.errors.targetProductId %></p><% } %>
+                </div>
+                <div data-target="categoria" class="<%= form.values.targetType === 'categoria' ? '' : 'hidden' %>">
+                  <label for="promotion-category" class="mb-1 block text-sm font-medium text-stone-700">Categoría</label>
+                  <select id="promotion-category" name="targetCategoryId" class="w-full rounded-lg border <%= form.errors.targetCategoryId ? 'border-red-400' : 'border-stone-300' %> px-3 py-2.5 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+                    <option value="">Selecciona una categoría</option>
+                    <% categories.forEach((category) => { %>
+                      <option value="<%= category.id %>" <%= String(form.values.targetCategoryId) === String(category.id) ? 'selected' : '' %>><%= category.name %><%= category.isActive ? '' : ' (inactiva)' %></option>
+                    <% }) %>
+                  </select>
+                  <% if (form.errors.targetCategoryId) { %><p class="mt-1 text-xs text-red-600"><%= form.errors.targetCategoryId %></p><% } %>
+                </div>
+                <div>
+                  <label for="promotion-starts" class="mb-1 block text-sm font-medium text-stone-700">Inicio</label>
+                  <input id="promotion-starts" name="startsAt" type="datetime-local" value="<%= form.values.startsAt %>" required class="w-full rounded-lg border <%= form.errors.startsAt ? 'border-red-400' : 'border-stone-300' %> px-3 py-2.5 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+                  <% if (form.errors.startsAt) { %><p class="mt-1 text-xs text-red-600"><%= form.errors.startsAt %></p><% } %>
+                </div>
+                <div>
+                  <label for="promotion-ends" class="mb-1 block text-sm font-medium text-stone-700">Fin</label>
+                  <input id="promotion-ends" name="endsAt" type="datetime-local" value="<%= form.values.endsAt %>" required class="w-full rounded-lg border <%= form.errors.endsAt ? 'border-red-400' : 'border-stone-300' %> px-3 py-2.5 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+                  <% if (form.errors.endsAt) { %><p class="mt-1 text-xs text-red-600"><%= form.errors.endsAt %></p><% } %>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap justify-end gap-2">
+                <a href="/admin/promociones" class="rounded-lg border border-yellow-300 px-4 py-2 text-sm font-semibold text-amber-900 hover:bg-yellow-50">Cancelar</a>
+                <button type="submit" class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700"><%= form.mode === 'edit' ? 'Guardar cambios' : 'Crear promoción' %></button>
+              </div>
+            </form>
+          </section>
+        <% } %>
+      </main>
+      <footer class="border-t border-yellow-200 p-5 text-center text-xs text-stone-500">
+        Panel Administrativo · Promociones · Dulces Delicias
+      </footer>
+    </div>
+  </div>
+  <script src="/js/confirm.js"></script>
+  <script>
+    (function () {
+      var select = document.getElementById('promotion-target-type');
+      if (!select) return;
+      var groups = document.querySelectorAll('[data-target]');
+      function sync() {
+        groups.forEach(function (group) {
+          group.classList.toggle('hidden', group.getAttribute('data-target') !== select.value);
+        });
+      }
+      select.addEventListener('change', sync);
+      sync();
+    })();
+  </script>
+</body>
+</html>

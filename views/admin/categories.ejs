@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Categorías | Dulces Delicias</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-yellow-50 text-stone-800">
+  <div class="min-h-screen lg:flex">
+    <%- include('../partials/staff-sidebar') %>
+
+    <div class="min-w-0 flex-1 lg:ml-64">
+      <main class="mx-auto max-w-6xl space-y-6 p-4 py-8">
+        <div>
+          <h1 class="text-3xl font-semibold text-amber-900">Categorías</h1>
+          <p class="mt-1 text-sm text-stone-500">Organiza los productos de la panadería por tipo. Al desactivar una categoría, sus productos dejan de mostrarse en el catálogo público.</p>
+        </div>
+
+        <%- include('../partials/flash') %>
+
+        <section class="rounded-xl border border-yellow-200 bg-white p-4">
+          <form method="get" action="/admin/categorias" class="grid gap-3 md:grid-cols-[minmax(0,1fr)_12rem_auto]">
+            <div>
+              <label for="q" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-stone-500">Buscar</label>
+              <input id="q" name="q" type="search" value="<%= filters.search %>" placeholder="Nombre o descripción" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+            </div>
+            <div>
+              <label for="estado" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-stone-500">Estado</label>
+              <select id="estado" name="estado" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+                <option value="">Todas</option>
+                <option value="active" <%= filters.status === 'active' ? 'selected' : '' %>>Activas</option>
+                <option value="inactive" <%= filters.status === 'inactive' ? 'selected' : '' %>>Inactivas</option>
+              </select>
+            </div>
+            <div class="flex items-end gap-2">
+              <button type="submit" class="rounded-lg bg-stone-800 px-4 py-2 text-sm font-semibold text-white hover:bg-stone-700">Buscar</button>
+              <% if (emptyFilters) { %>
+                <a href="/admin/categorias" class="rounded-lg border border-yellow-300 px-4 py-2 text-sm font-semibold text-amber-900 hover:bg-yellow-50">Limpiar</a>
+              <% } %>
+            </div>
+          </form>
+        </section>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-semibold text-amber-900">Categorías registradas</h2>
+            <p class="text-sm text-stone-500">Las categorías se desactivan en lugar de eliminarse.</p>
+          </div>
+          <a href="/admin/categorias?nuevo=1#formulario" class="inline-block rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700">+ Nueva categoría</a>
+        </div>
+
+        <section class="overflow-x-auto rounded-xl border border-yellow-200 bg-white">
+          <% if (categories.length === 0) { %>
+            <div class="p-8 text-center">
+              <p class="font-semibold text-stone-700"><%= emptyFilters ? 'No se encontraron categorías con esos filtros.' : 'Aún no hay categorías registradas.' %></p>
+              <p class="mt-1 text-sm text-stone-500"><%= emptyFilters ? 'Prueba con otra búsqueda o limpia los filtros.' : 'Crea la primera categoría para organizar el catálogo.' %></p>
+              <div class="mt-4 flex justify-center gap-2">
+                <% if (emptyFilters) { %>
+                  <a href="/admin/categorias" class="rounded-lg border border-yellow-300 px-4 py-2 text-sm font-semibold text-amber-900 hover:bg-yellow-50">Limpiar filtros</a>
+                <% } %>
+                <a href="/admin/categorias?nuevo=1#formulario" class="rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700">Crear categoría</a>
+              </div>
+            </div>
+          <% } else { %>
+            <table class="w-full text-left text-sm">
+              <thead class="border-b border-yellow-200 text-stone-500">
+                <tr>
+                  <th class="p-4 font-medium">Categoría</th>
+                  <th class="p-4 font-medium">Productos</th>
+                  <th class="p-4 font-medium">Estado</th>
+                  <th class="p-4 font-medium">Acciones</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-yellow-100">
+                <% categories.forEach((category) => { %>
+                  <tr class="hover:bg-yellow-50">
+                    <td class="p-4">
+                      <div class="font-medium"><%= category.name %></div>
+                      <div class="text-xs text-stone-500"><%= category.description || 'Sin descripción' %></div>
+                    </td>
+                    <td class="p-4">
+                      <div><%= category.activeProductCount %> activos</div>
+                      <div class="text-xs text-stone-500"><%= category.productCount %> en total</div>
+                    </td>
+                    <td class="p-4">
+                      <span class="rounded-full px-3 py-1 text-xs font-semibold <%= category.isActive ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800' %>"><%= category.isActive ? 'Activa' : 'Inactiva' %></span>
+                    </td>
+                    <td class="p-4">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <a href="/admin/categorias?editar=<%= category.id %>#formulario" class="rounded-lg bg-indigo-700 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-800">Editar</a>
+                        <form action="/admin/categorias/<%= category.id %>/estado" method="post" data-confirm="¿Seguro que quieres <%= category.isActive ? 'desactivar' : 'activar' %> la categoría <%= category.name %>?">
+                          <input type="hidden" name="redirectTo" value="<%= currentUrl %>">
+                          <button type="submit" class="rounded-lg px-3 py-2 text-sm font-semibold text-white <%= category.isActive ? 'bg-red-600 hover:bg-red-700' : 'bg-emerald-600 hover:bg-emerald-700' %>"><%= category.isActive ? 'Desactivar' : 'Activar' %></button>
+                        </form>
+                      </div>
+                    </td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          <% } %>
+        </section>
+
+        <% if (form.open) { %>
+          <section id="formulario" class="rounded-xl border border-amber-300 bg-white p-6">
+            <div class="mb-5 flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 class="text-xl font-semibold text-amber-900"><%= form.mode === 'edit' ? 'Editar categoría' : 'Nueva categoría' %></h2>
+                <p class="text-sm text-stone-500"><%= form.mode === 'edit' ? 'Actualiza los datos de la categoría seleccionada.' : 'Agrupa productos bajo un nombre corto y claro.' %></p>
+              </div>
+              <a href="/admin/categorias" class="rounded-lg border border-yellow-300 px-3 py-2 text-sm font-semibold text-amber-900 hover:bg-yellow-50">Cerrar</a>
+            </div>
+
+            <% if (form.formError) { %>
+              <p role="alert" class="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"><%= form.formError %></p>
+            <% } %>
+
+            <form action="<%= form.mode === 'edit' ? `/admin/categorias/${form.editingCategory.id}` : '/admin/categorias' %>" method="post" class="space-y-4">
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label for="category-name" class="mb-1 block text-sm font-medium text-stone-700">Nombre</label>
+                  <input id="category-name" name="name" type="text" value="<%= form.values.name %>" required maxlength="80" class="w-full rounded-lg border <%= form.errors.name ? 'border-red-400' : 'border-stone-300' %> px-3 py-2.5 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+                  <% if (form.errors.name) { %><p class="mt-1 text-xs text-red-600"><%= form.errors.name %></p><% } %>
+                </div>
+                <div class="sm:col-span-2">
+                  <label for="category-description" class="mb-1 block text-sm font-medium text-stone-700">Descripción</label>
+                  <textarea id="category-description" name="description" rows="2" maxlength="500" class="w-full rounded-lg border <%= form.errors.description ? 'border-red-400' : 'border-stone-300' %> px-3 py-2.5 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200"><%= form.values.description %></textarea>
+                  <% if (form.errors.description) { %><p class="mt-1 text-xs text-red-600"><%= form.errors.description %></p><% } %>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap justify-end gap-2">
+                <a href="/admin/categorias" class="rounded-lg border border-yellow-300 px-4 py-2 text-sm font-semibold text-amber-900 hover:bg-yellow-50">Cancelar</a>
+                <button type="submit" class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700"><%= form.mode === 'edit' ? 'Guardar cambios' : 'Crear categoría' %></button>
+              </div>
+            </form>
+          </section>
+        <% } %>
+      </main>
+      <footer class="border-t border-yellow-200 p-5 text-center text-xs text-stone-500">
+        Panel Administrativo · Categorías · Dulces Delicias
+      </footer>
+    </div>
+  </div>
+  <script src="/js/confirm.js"></script>
+</body>
+</html>

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Productos | Dulces Delicias</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-yellow-50 text-stone-800">
+  <div class="min-h-screen lg:flex">
+    <%- include('../partials/staff-sidebar') %>
+
+    <div class="min-w-0 flex-1 lg:ml-64">
+      <main class="mx-auto max-w-6xl space-y-6 p-4 py-8">
+        <div>
+          <h1 class="text-3xl font-semibold text-amber-900">Productos</h1>
+          <p class="mt-1 text-sm text-stone-500">Crea, edita y desactiva productos del catálogo. La disponibilidad pública se actualiza con las existencias y el estado.</p>
+        </div>
+
+        <%- include('../partials/flash') %>
+
+        <section class="rounded-xl border border-yellow-200 bg-white p-4">
+          <form method="get" action="/admin/productos" class="grid gap-3 md:grid-cols-[minmax(0,1fr)_12rem_12rem_auto]">
+            <div>
+              <label for="q" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-stone-500">Buscar</label>
+              <input id="q" name="q" type="search" value="<%= filters.search %>" placeholder="Nombre, SKU o descripción" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+            </div>
+            <div>
+              <label for="categoria" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-stone-500">Categoría</label>
+              <select id="categoria" name="categoria" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+                <option value="">Todas</option>
+                <% categories.forEach((category) => { %>
+                  <option value="<%= category.id %>" <%= String(filters.categoryId) === String(category.id) ? 'selected' : '' %>><%= category.name %><%= category.isActive ? '' : ' (inactiva)' %></option>
+                <% }) %>
+              </select>
+            </div>
+            <div>
+              <label for="estado" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-stone-500">Estado</label>
+              <select id="estado" name="estado" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+                <option value="">Todos</option>
+                <option value="active" <%= filters.status === 'active' ? 'selected' : '' %>>Activos</option>
+                <option value="inactive" <%= filters.status === 'inactive' ? 'selected' : '' %>>Inactivos</option>
+                <option value="out" <%= filters.status === 'out' ? 'selected' : '' %>>Agotados</option>
+                <option value="low" <%= filters.status === 'low' ? 'selected' : '' %>>Bajo mínimo</option>
+                <option value="seasonal" <%= filters.status === 'seasonal' ? 'selected' : '' %>>De temporada</option>
+              </select>
+            </div>
+            <div class="flex items-end gap-2">
+              <button type="submit" class="rounded-lg bg-stone-800 px-4 py-2 text-sm font-semibold text-white hover:bg-stone-700">Buscar</button>
+              <% if (emptyFilters) { %>
+                <a href="/admin/productos" class="rounded-lg border border-yellow-300 px-4 py-2 text-sm font-semibold text-amber-900 hover:bg-yellow-50">Limpiar</a>
+              <% } %>
+            </div>
+          </form>
+        </section>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-semibold text-amber-900">Catálogo interno</h2>
+            <p class="text-sm text-stone-500">Los productos más recientes aparecen primero. Desactivar un producto lo oculta del catálogo público sin borrar su historial.</p>
+          </div>
+          <a href="/admin/productos?nuevo=1#formulario" class="inline-block rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700">+ Nuevo producto</a>
+        </div>
+
+        <section class="overflow-x-auto rounded-xl border border-yellow-200 bg-white">
+          <% if (products.length === 0) { %>
+            <div class="p-8 text-center">
+              <p class="font-semibold text-stone-700"><%= emptyFilters ? 'No se encontraron productos con esos filtros.' : 'Aún no hay productos registrados.' %></p>
+              <p class="mt-1 text-sm text-stone-500"><%= emptyFilters ? 'Prueba con otra búsqueda o limpia los filtros.' : 'Crea el primer producto para comenzar a vender.' %></p>
+              <div class="mt-4 flex justify-center gap-2">
+                <% if (emptyFilters) { %>
+                  <a href="/admin/productos" class="rounded-lg border border-yellow-300 px-4 py-2 text-sm font-semibold text-amber-900 hover:bg-yellow-50">Limpiar filtros</a>
+                <% } %>
+                <a href="/admin/productos?nuevo=1#formulario" class="rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700">Crear producto</a>
+              </div>
+            </div>
+          <% } else { %>
+            <table class="w-full text-left text-sm">
+              <thead class="border-b border-yellow-200 text-stone-500">
+                <tr>
+                  <th class="p-4 font-medium">Producto</th>
+                  <th class="p-4 font-medium">Categoría</th>
+                  <th class="p-4 font-medium">Existencias</th>
+                  <th class="p-4 font-medium">Precio</th>
+                  <th class="p-4 font-medium">Estado</th>
+                  <th class="p-4 font-medium">Acciones</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-yellow-100">
+                <% products.forEach((product) => { %>
+                  <tr class="hover:bg-yellow-50">
+                    <td class="p-4">
+                      <div class="font-medium"><%= product.name %></div>
+                      <div class="text-xs text-stone-400"><%= product.sku %><%= product.isSeasonal ? ' · Temporada' : '' %></div>
+                    </td>
+                    <td class="p-4">
+                      <div><%= product.categoryName %></div>
+                      <% if (!product.categoryActive) { %>
+                        <div class="text-xs text-red-600">Categoría inactiva</div>
+                      <% } %>
+                    </td>
+                    <td class="p-4">
+                      <div class="font-semibold <%= product.stock === 0 ? 'text-red-700' : product.stockLow ? 'text-amber-700' : '' %>"><%= product.stock %> pzas</div>
+                      <div class="text-xs text-stone-500">Mínimo: <%= product.minStock %></div>
+                      <% if (product.stock === 0) { %>
+                        <span class="mt-1 inline-block rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-700">Agotado</span>
+                      <% } else if (product.stockLow) { %>
+                        <span class="mt-1 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">Bajo mínimo</span>
+                      <% } %>
+                    </td>
+                    <td class="p-4">
+                      <div class="font-semibold"><%= formatMoney(product.finalPrice) %></div>
+                      <% if (product.hasDiscount) { %>
+                        <div class="text-xs text-stone-500"><s><%= formatMoney(product.basePrice) %></s> · <%= formatPercent(product.discountPercent) %></div>
+                        <% if (product.promotionName) { %><div class="text-xs text-amber-700"><%= product.promotionName %></div><% } %>
+                      <% } %>
+                    </td>
+                    <td class="p-4">
+                      <span class="rounded-full px-3 py-1 text-xs font-semibold <%= product.isActive ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800' %>"><%= product.isActive ? 'Activo' : 'Inactivo' %></span>
+                      <% if (product.isActive && product.stock === 0) { %>
+                        <div class="mt-1 text-xs text-stone-500">No visible por falta de stock</div>
+                      <% } %>
+                    </td>
+                    <td class="p-4">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <a href="/admin/productos?editar=<%= product.id %>#formulario" class="rounded-lg bg-indigo-700 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-800">Editar</a>
+                        <form action="/admin/productos/<%= product.id %>/estado" method="post" data-confirm="¿Seguro que quieres <%= product.isActive ? 'desactivar' : 'activar' %> <%= product.name %>?">
+                          <input type="hidden" name="redirectTo" value="<%= currentUrl %>">
+                          <button type="submit" class="rounded-lg px-3 py-2 text-sm font-semibold text-white <%= product.isActive ? 'bg-red-600 hover:bg-red-700' : 'bg-emerald-600 hover:bg-emerald-700' %>"><%= product.isActive ? 'Desactivar' : 'Activar' %></button>
+                        </form>
+                      </div>
+                    </td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          <% } %>
+        </section>
+
+        <% if (total > 0) { %>
+          <div class="flex flex-wrap items-center justify-between gap-3 text-sm text-stone-600">
+            <p>Mostrando <%= from %>–<%= to %> de <%= total %> productos.</p>
+            <% if (totalPages > 1) { %>
+              <div class="flex items-center gap-2">
+                <% if (prevUrl) { %>
+                  <a href="<%= prevUrl %>" class="rounded-lg border border-yellow-300 px-3 py-2 font-semibold text-amber-900 hover:bg-yellow-50">Anterior</a>
+                <% } %>
+                <span class="px-2">Página <%= page %> de <%= totalPages %></span>
+                <% if (nextUrl) { %>
+                  <a href="<%= nextUrl %>" class="rounded-lg border border-yellow-300 px-3 py-2 font-semibold text-amber-900 hover:bg-yellow-50">Siguiente</a>
+                <% } %>
+              </div>
+            <% } %>
+          </div>
+        <% } %>
+
+        <% if (form.open) { %>
+          <section id="formulario" class="rounded-xl border border-amber-300 bg-white p-6">
+            <div class="mb-5 flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 class="text-xl font-semibold text-amber-900"><%= form.mode === 'edit' ? 'Editar producto' : 'Nuevo producto' %></h2>
+                <p class="text-sm text-stone-500"><%= form.mode === 'edit' ? 'Actualiza los datos del producto seleccionado.' : 'Registra un producto vendible del catálogo.' %></p>
+              </div>
+              <a href="/admin/productos" class="rounded-lg border border-yellow-300 px-3 py-2 text-sm font-semibold text-amber-900 hover:bg-yellow-50">Cerrar</a>
+            </div>
+
+            <% if (form.formError) { %>
+              <p role="alert" class="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"><%= form.formError %></p>
+            <% } %>
+
+            <form action="<%= form.mode === 'edit' ? `/admin/productos/${form.editingProduct.id}` : '/admin/productos' %>" method="post" class="space-y-4">
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label for="product-sku" class="mb-1 block text-sm font-medium text-stone-700">SKU</label>
+                  <input id="product-sku" name="sku" type="text" value="<%= form.values.sku %>" required maxlength="32" class="w-full rounded-lg border <%= form.errors.sku ? 'border-red-400' : 'border-stone-300' %> px-3 py-2.5 uppercase focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+                  <% if (form.errors.sku) { %><p class="mt-1 text-xs text-red-600"><%= form.errors.sku %></p><% } else { %><p class="mt-1 text-xs text-stone-500">Identificador único. Letras, números y guiones.</p><% } %>
+                </div>
+                <div>
+                  <label for="product-name" class="mb-1 block text-sm font-medium text-stone-700">Nombre</label>
+                  <input id="product-name" name="name" type="text" value="<%= form.values.name %>" required maxlength="150" class="w-full rounded-lg border <%= form.errors.name ? 'border-red-400' : 'border-stone-300' %> px-3 py-2.5 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+                  <% if (form.errors.name) { %><p class="mt-1 text-xs text-red-600"><%= form.errors.name %></p><% } %>
+                </div>
+                <div class="sm:col-span-2">
+                  <label for="product-description" class="mb-1 block text-sm font-medium text-stone-700">Descripción</label>
+                  <textarea id="product-description" name="description" rows="3" maxlength="1000" class="w-full rounded-lg border <%= form.errors.description ? 'border-red-400' : 'border-stone-300' %> px-3 py-2.5 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200"><%= form.values.description %></textarea>
+                  <% if (form.errors.description) { %><p class="mt-1 text-xs text-red-600"><%= form.errors.description %></p><% } %>
+                </div>
+                <div>
+                  <label for="product-category" class="mb-1 block text-sm font-medium text-stone-700">Categoría</label>
+                  <select id="product-category" name="categoryId" required class="w-full rounded-lg border <%= form.errors.categoryId ? 'border-red-400' : 'border-stone-300' %> px-3 py-2.5 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+                    <option value="">Selecciona una categoría</option>
+                    <% categories.forEach((category) => { %>
+                      <option value="<%= category.id %>" <%= String(form.values.categoryId) === String(category.id) ? 'selected' : '' %>><%= category.name %><%= category.isActive ? '' : ' (inactiva)' %></option>
+                    <% }) %>
+                  </select>
+                  <% if (form.errors.categoryId) { %><p class="mt-1 text-xs text-red-600"><%= form.errors.categoryId %></p><% } %>
+                </div>
+                <div>
+                  <label for="product-image" class="mb-1 block text-sm font-medium text-stone-700">Imagen (URL o ruta)</label>
+                  <input id="product-image" name="imageUrl" type="text" value="<%= form.values.imageUrl %>" maxlength="500" placeholder="/img/concha.jpg" class="w-full rounded-lg border <%= form.errors.imageUrl ? 'border-red-400' : 'border-stone-300' %> px-3 py-2.5 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+                  <% if (form.errors.imageUrl) { %><p class="mt-1 text-xs text-red-600"><%= form.errors.imageUrl %></p><% } %>
+                </div>
+                <div>
+                  <label for="product-base-price" class="mb-1 block text-sm font-medium text-stone-700">Precio base (MXN)</label>
+                  <input id="product-base-price" name="basePrice" type="number" min="0" max="999999.99" step="0.01" value="<%= form.values.basePrice %>" required class="w-full rounded-lg border <%= form.errors.basePrice ? 'border-red-400' : 'border-stone-300' %> px-3 py-2.5 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+                  <% if (form.errors.basePrice) { %><p class="mt-1 text-xs text-red-600"><%= form.errors.basePrice %></p><% } %>
+                </div>
+                <div>
+                  <label for="product-discount" class="mb-1 block text-sm font-medium text-stone-700">Descuento propio (%)</label>
+                  <input id="product-discount" name="discountPercent" type="number" min="0" max="100" step="0.01" value="<%= form.values.discountPercent %>" required class="w-full rounded-lg border <%= form.errors.discountPercent ? 'border-red-400' : 'border-stone-300' %> px-3 py-2.5 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+                  <% if (form.errors.discountPercent) { %><p class="mt-1 text-xs text-red-600"><%= form.errors.discountPercent %></p><% } else { %><p class="mt-1 text-xs text-stone-500">No se acumula con promociones: se aplica el mayor.</p><% } %>
+                </div>
+                <div>
+                  <label for="product-stock" class="mb-1 block text-sm font-medium text-stone-700">Existencias</label>
+                  <input id="product-stock" name="stock" type="number" min="0" max="1000000" step="1" value="<%= form.values.stock %>" required class="w-full rounded-lg border <%= form.errors.stock ? 'border-red-400' : 'border-stone-300' %> px-3 py-2.5 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+                  <% if (form.errors.stock) { %><p class="mt-1 text-xs text-red-600"><%= form.errors.stock %></p><% } else { %><p class="mt-1 text-xs text-stone-500">Con 0 piezas el producto se muestra agotado.</p><% } %>
+                </div>
+                <div>
+                  <label for="product-min-stock" class="mb-1 block text-sm font-medium text-stone-700">Mínimo de existencias</label>
+                  <input id="product-min-stock" name="minStock" type="number" min="0" max="1000000" step="1" value="<%= form.values.minStock %>" required class="w-full rounded-lg border <%= form.errors.minStock ? 'border-red-400' : 'border-stone-300' %> px-3 py-2.5 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+                  <% if (form.errors.minStock) { %><p class="mt-1 text-xs text-red-600"><%= form.errors.minStock %></p><% } %>
+                </div>
+                <label class="flex items-center gap-2 sm:col-span-2">
+                  <input type="checkbox" name="isSeasonal" value="true" <%= form.values.isSeasonal ? 'checked' : '' %> class="h-4 w-4 rounded border-stone-300 text-amber-600 focus:ring-amber-500">
+                  <span class="text-sm text-stone-700">Producto de temporada</span>
+                </label>
+              </div>
+
+              <div class="flex flex-wrap justify-end gap-2">
+                <a href="/admin/productos" class="rounded-lg border border-yellow-300 px-4 py-2 text-sm font-semibold text-amber-900 hover:bg-yellow-50">Cancelar</a>
+                <button type="submit" class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700"><%= form.mode === 'edit' ? 'Guardar cambios' : 'Crear producto' %></button>
+              </div>
+            </form>
+          </section>
+        <% } %>
+      </main>
+      <footer class="border-t border-yellow-200 p-5 text-center text-xs text-stone-500">
+        Panel Administrativo · Productos · Dulces Delicias
+      </footer>
+    </div>
+  </div>
+  <script src="/js/confirm.js"></script>
+</body>
+</html>
