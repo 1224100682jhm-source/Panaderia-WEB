@@ -319,7 +319,7 @@ async function upsertPromotion(client, productIds) {
         WHERE id = $1`,
       [
         existing.rows[0].id,
-        'Promoción porcentual ficticia de desarrollo, equivalente a la demo 2x1.',
+        'Descuento porcentual ficticio de desarrollo en la concha de vainilla.',
         productId,
       ],
     );
@@ -330,7 +330,7 @@ async function upsertPromotion(client, productIds) {
        VALUES ($1, $2, 50, now() - interval '1 day', now() + interval '30 days', $3, true)`,
       [
         name,
-        'Promoción porcentual ficticia de desarrollo, equivalente a la demo 2x1.',
+        'Descuento porcentual ficticio de desarrollo en la concha de vainilla.',
         productId,
       ],
     );

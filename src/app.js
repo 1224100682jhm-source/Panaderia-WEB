@@ -9,6 +9,8 @@ const flash = require('./middlewares/flash');
 const originCheck = require('./middlewares/origin');
 const { loadUser } = require('./middlewares/auth');
 const { notFound, errorHandler } = require('./middlewares/errors');
+const { formatMoney, formatPercent } = require('./utils/money');
+const { formatDate } = require('./utils/dates');
 
 const app = express();
 
@@ -40,11 +42,21 @@ app.use(express.static(path.join(__dirname, '..', 'public')));
 app.use(createSessionMiddleware());
 
 app.use((req, res, next) => {
+  const cart = req.session && Array.isArray(req.session.cart) ? req.session.cart : [];
+  const cartCount = cart.reduce((total, item) => {
+    const quantity = Number.parseInt(item && item.quantity, 10);
+    return total + (Number.isInteger(quantity) && quantity > 0 ? quantity : 0);
+  }, 0);
+
   res.locals.currentUser = null;
   res.locals.can = () => false;
   res.locals.currentPath = req.path;
   res.locals.currentUrl = req.originalUrl;
   res.locals.flash = [];
+  res.locals.cartCount = cartCount;
+  res.locals.formatMoney = formatMoney;
+  res.locals.formatPercent = formatPercent;
+  res.locals.formatDate = formatDate;
   next();
 });
 

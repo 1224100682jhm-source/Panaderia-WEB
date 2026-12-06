@@ -5,8 +5,11 @@ Base del backend de la panadería: Node.js 26, Express 5, EJS 3, PostgreSQL 16,
 
 Las páginas HTML de la raíz siguen siendo la demo estática de la sesión 01. La
 migración del resto de pantallas a EJS ocurre en las sesiones siguientes. La
-sesión 03 ya incorporó el acceso real, el registro de clientes, el cierre de
-sesión y la gestión de cuentas del personal en `/admin/personal`.
+sesión 03 incorporó el acceso real, el registro de clientes, el cierre de sesión
+y la gestión de cuentas del personal en `/admin/personal`. La sesión 04 agregó el
+catálogo público, las categorías, las promociones, el detalle de producto y el
+carrito de sesión en `/catalogo`, `/categorias`, `/promociones`, `/producto/:id`
+y `/carrito`.
 
 ## Requisitos
 
@@ -145,6 +148,42 @@ Rutas disponibles en esta etapa:
 Pruebas de esta etapa:
 
 ```powershell
+docker compose run --rm backend npm test
+```
+
+## Catálogo y carrito
+
+La sesión 04 incorporó las pantallas públicas de catálogo, categorías,
+promociones, detalle de producto y carrito. Todas se renderizan con EJS y
+consultan PostgreSQL mediante Models, Services y Controllers.
+
+| Método | Ruta | Acceso | Resultado |
+|---|---|---|---|
+| GET | `/catalogo` | Público | Productos activos, filtro `?categoria=` y búsqueda `?q=` |
+| GET | `/categorias` | Público | Categorías activas y productos por categoría |
+| GET | `/promociones` | Público | Promociones porcentuales vigentes |
+| GET | `/producto/:id` | Público | Detalle con precio final y existencias reales |
+| GET | `/carrito` | Público | Carrito de la sesión con totales |
+| POST | `/carrito/items` | Público | Agrega un producto (`productId`, `quantity`) |
+| POST | `/carrito/items/:productId` | Público | Cambia la cantidad |
+| POST | `/carrito/items/:productId/eliminar` | Público | Quita el producto |
+
+Reglas aplicadas:
+
+- El precio final usa el mayor descuento válido entre el producto y sus
+  promociones vigentes, sin acumular, y se redondea a dos decimales.
+- Un producto agotado se muestra como agotado, no tiene botón de compra y el
+  backend rechaza cualquier intento de agregarlo.
+- El carrito vive en `req.session.cart` dentro de la tabla `session` de
+  PostgreSQL y se conserva hasta por 7 días. Al consultarlo se vuelve a
+  comprobar el stock: las cantidades se ajustan o el producto se marca agotado.
+- Los productos inactivos o eliminados se retiran del carrito al consultarlo.
+- El checkout continúa pendiente para la sesión 05.
+
+Pruebas de esta etapa:
+
+```powershell
+docker compose build backend
 docker compose run --rm backend npm test
 ```
 

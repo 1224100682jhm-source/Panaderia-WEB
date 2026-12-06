@@ -1,0 +1,53 @@
+<article class="flex flex-col overflow-hidden rounded-2xl border border-[#F3E8C9] bg-white shadow-sm">
+  <a href="/producto/<%= product.id %>" class="relative block h-48 bg-stone-100">
+    <% if (product.imageUrl) { %>
+      <img src="<%= product.imageUrl %>" alt="<%= product.name %>" class="h-full w-full object-cover">
+    <% } %>
+    <span class="absolute left-3 top-3 rounded-md px-2 py-1 text-[10px] font-bold text-white <%= product.available ? 'bg-[#059669]' : 'bg-[#DC2626]' %>">
+      <%= product.available ? 'DISPONIBLE' : 'AGOTADO' %>
+    </span>
+    <% if (product.isSeasonal) { %>
+      <span class="absolute right-3 top-3 rounded-md bg-amber-100 px-2 py-1 text-[10px] font-bold text-amber-900">TEMPORADA</span>
+    <% } %>
+  </a>
+
+  <div class="flex-1 p-5">
+    <div class="flex justify-between gap-3">
+      <h2 class="text-lg font-bold text-[#512B11]">
+        <a href="/producto/<%= product.id %>" class="hover:underline"><%= product.name %></a>
+      </h2>
+      <div class="text-right">
+        <strong class="text-[#D97706]"><%= formatMoney(product.finalPrice) %></strong>
+        <% if (product.hasDiscount) { %>
+          <p class="text-xs text-stone-400 line-through"><%= formatMoney(product.basePrice) %></p>
+        <% } %>
+      </div>
+    </div>
+
+    <% if (product.hasDiscount) { %>
+      <p class="mt-2 inline-block rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-bold text-red-700">
+        -<%= formatPercent(product.discountPercent) %> de descuento
+      </p>
+    <% } %>
+
+    <p class="mt-2 text-xs text-stone-500"><%= product.description %></p>
+    <p class="mt-2 text-xs text-stone-400"><%= product.categoryName %></p>
+  </div>
+
+  <div class="p-5 pt-0">
+    <% if (product.available) { %>
+      <form action="/carrito/items" method="post" class="space-y-2">
+        <input type="hidden" name="productId" value="<%= product.id %>">
+        <input type="hidden" name="quantity" value="1">
+        <input type="hidden" name="returnTo" value="<%= currentUrl %>">
+        <button type="submit" class="w-full rounded-lg bg-[#D97706] py-2.5 text-xs font-bold text-white hover:bg-[#B45309]">Agregar al carrito</button>
+      </form>
+      <% if (cartQuantity) { %>
+        <p class="mt-2 text-center text-xs font-semibold text-emerald-700" role="status">✓ En tu carrito: <%= cartQuantity %> <%= cartQuantity === 1 ? 'unidad' : 'unidades' %></p>
+      <% } %>
+    <% } else { %>
+      <button type="button" disabled class="w-full cursor-not-allowed rounded-lg bg-stone-300 py-2.5 text-xs font-bold text-stone-500">Sin stock disponible</button>
+      <p class="mt-2 text-center text-xs text-stone-500">Este producto no se puede agregar mientras esté agotado.</p>
+    <% } %>
+  </div>
+</article>

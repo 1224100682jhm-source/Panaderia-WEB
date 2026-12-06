@@ -29,6 +29,8 @@
           <% if (can('cliente')) { %>
             <a href="/mi-perfil" class="rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700">Ver mi perfil</a>
           <% } %>
+          <a href="/catalogo" class="rounded-lg border border-amber-600 px-4 py-2 text-sm font-semibold text-amber-700 hover:bg-amber-50">Ver catálogo</a>
+          <a href="/carrito" class="rounded-lg border border-amber-600 px-4 py-2 text-sm font-semibold text-amber-700 hover:bg-amber-50">Mi carrito</a>
           <% if (!can('administrador') && !can('cliente')) { %>
             <p class="w-full rounded-xl bg-amber-50 p-4 text-sm text-amber-900">
               Tu sesión está activa. Las pantallas de operación para tu rol se conectarán en la siguiente etapa del proyecto.
@@ -42,6 +44,9 @@
           El catálogo, las promociones y el carrito son públicos. Inicia sesión para gestionar tu perfil y tus pedidos, o crea una cuenta nueva.
         </p>
         <div class="mt-6 flex flex-wrap gap-3">
+          <a href="/catalogo" class="rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700">Ver catálogo</a>
+          <a href="/categorias" class="rounded-lg border border-amber-600 px-4 py-2 text-sm font-semibold text-amber-700 hover:bg-amber-50">Categorías</a>
+          <a href="/promociones" class="rounded-lg border border-amber-600 px-4 py-2 text-sm font-semibold text-amber-700 hover:bg-amber-50">Promociones</a>
           <a href="/iniciar-sesion" class="rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700">Iniciar sesión</a>
           <a href="/crear-cuenta" class="rounded-lg border border-amber-600 px-4 py-2 text-sm font-semibold text-amber-700 hover:bg-amber-50">Crear cuenta</a>
         </div>
