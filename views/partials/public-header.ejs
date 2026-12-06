@@ -1,0 +1,25 @@
+<header class="border-b border-[#F3E8C9] bg-[#FFFDF5]">
+  <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 p-4">
+    <a href="/" class="text-2xl font-bold text-[#8B4513]">🥐 Dulces Delicias</a>
+    <nav class="flex flex-wrap items-center gap-3 text-sm font-medium">
+      <% if (currentUser) { %>
+        <span class="text-stone-600">
+          Hola, <strong><%= currentUser.fullName %></strong>
+          <span class="ml-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900"><%= currentUser.roleName %></span>
+        </span>
+        <% if (can('administrador')) { %>
+          <a href="/admin/personal" class="text-[#B45309] hover:underline">Usuarios y roles</a>
+        <% } %>
+        <% if (can('cliente')) { %>
+          <a href="/mi-perfil" class="text-[#B45309] hover:underline">Mi perfil</a>
+        <% } %>
+        <form action="/cerrar-sesion" method="post" class="inline">
+          <button type="submit" class="rounded-lg border border-[#D97706] px-3 py-2 font-semibold text-[#D97706] hover:bg-[#FEF3C7]">Cerrar sesión</button>
+        </form>
+      <% } else { %>
+        <a href="/iniciar-sesion" class="text-[#B45309] hover:underline">Iniciar sesión</a>
+        <a href="/crear-cuenta" class="rounded-lg bg-[#D97706] px-3 py-2 font-semibold text-white hover:bg-[#B45309]">Crear cuenta</a>
+      <% } %>
+    </nav>
+  </div>
+</header>

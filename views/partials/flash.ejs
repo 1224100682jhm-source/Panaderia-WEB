@@ -1,0 +1,9 @@
+<% if (flash && flash.length) { %>
+  <div class="space-y-2">
+    <% flash.forEach((item) => { %>
+      <div role="status" class="rounded-lg border p-3 text-sm <%= item.type === 'error' ? 'border-red-200 bg-red-50 text-red-800' : item.type === 'success' ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-amber-200 bg-amber-50 text-amber-900' %>">
+        <%= item.message %>
+      </div>
+    <% }) %>
+  </div>
+<% } %>

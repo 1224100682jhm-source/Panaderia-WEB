@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestión de Personal, Roles y Permisos | Dulces Delicias</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-yellow-50 text-stone-800">
+  <div class="min-h-screen lg:flex">
+    <aside class="fixed inset-y-0 left-0 z-20 hidden w-64 flex-col border-r border-yellow-200 bg-white p-5 lg:flex">
+      <a href="/" class="mb-8 text-xl font-semibold text-amber-900">🥐 Dulces Delicias</a>
+      <nav class="space-y-2 text-sm">
+        <span class="block rounded-lg px-3 py-2 text-stone-400">Dashboard <span class="ml-1 text-[10px] uppercase tracking-wide">Próximamente</span></span>
+        <span class="block rounded-lg px-3 py-2 text-stone-400">Productos <span class="ml-1 text-[10px] uppercase tracking-wide">Próximamente</span></span>
+        <span class="block rounded-lg px-3 py-2 text-stone-400">Pedidos <span class="ml-1 text-[10px] uppercase tracking-wide">Próximamente</span></span>
+        <div>
+          <p class="px-3 py-2 font-semibold text-stone-700">Configuración</p>
+          <div class="ml-3 mt-1 space-y-1 border-l border-yellow-200 pl-3">
+            <a href="/admin/personal" aria-current="page" class="block rounded-lg bg-amber-100 px-3 py-2 font-semibold text-amber-800">Usuarios y roles</a>
+            <span class="block rounded-lg px-3 py-2 text-stone-400">Sucursales <span class="text-[10px] uppercase tracking-wide">Próximamente</span></span>
+          </div>
+        </div>
+      </nav>
+      <div class="mt-auto border-t border-yellow-100 pt-4">
+        <p class="px-3 text-xs text-stone-500">Sesión: <b><%= currentUser.fullName %></b></p>
+        <p class="mb-3 truncate px-3 text-xs text-stone-500">Rol: <b><%= currentUser.roleName %></b></p>
+        <form action="/cerrar-sesion" method="post">
+          <button type="submit" class="w-full rounded-lg bg-stone-800 px-4 py-2 text-sm text-white hover:bg-stone-700">Cerrar sesión</button>
+        </form>
+      </div>
+    </aside>
+
+    <header class="border-b border-yellow-200 bg-white p-4 lg:hidden">
+      <div class="flex items-center justify-between gap-3">
+        <a href="/" class="text-lg font-semibold text-amber-900">🥐 Dulces Delicias</a>
+        <details class="relative">
+          <summary class="cursor-pointer rounded-lg border border-yellow-300 px-3 py-2 text-sm font-semibold text-amber-900">Menú</summary>
+          <nav class="absolute right-0 z-30 mt-2 w-64 rounded-xl border border-yellow-200 bg-white p-3 text-sm shadow-lg">
+            <a href="/admin/personal" class="block rounded-lg bg-amber-100 px-3 py-2 font-semibold text-amber-800">Usuarios y roles</a>
+            <p class="mt-2 px-3 text-xs text-stone-500"><%= currentUser.fullName %> · <%= currentUser.roleName %></p>
+            <form action="/cerrar-sesion" method="post" class="mt-2">
+              <button type="submit" class="w-full rounded-lg bg-stone-800 px-4 py-2 text-sm text-white hover:bg-stone-700">Cerrar sesión</button>
+            </form>
+          </nav>
+        </details>
+      </div>
+    </header>
+
+    <div class="min-w-0 flex-1 lg:ml-64">
+      <main class="mx-auto max-w-6xl space-y-6 p-4 py-8">
+        <div>
+          <h1 class="text-3xl font-semibold text-amber-900">Gestión de Personal, Roles y Permisos</h1>
+          <p class="mt-1 text-sm text-stone-500">Lista, crea, edita y desactiva cuentas del personal. Solo el administrador puede administrar este módulo.</p>
+        </div>
+
+        <%- include('../partials/flash') %>
+
+        <section class="rounded-xl border border-yellow-200 bg-white p-4">
+          <form method="get" action="/admin/personal" class="grid gap-3 md:grid-cols-[minmax(0,1fr)_12rem_12rem_auto]">
+            <div>
+              <label for="q" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-stone-500">Buscar</label>
+              <input id="q" name="q" type="search" value="<%= filters.search %>" placeholder="Nombre, correo o teléfono" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+            </div>
+            <div>
+              <label for="role" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-stone-500">Rol</label>
+              <select id="role" name="role" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+                <option value="">Todos</option>
+                <% roles.forEach((role) => { %>
+                  <option value="<%= role.slug %>" <%= filters.role === role.slug ? 'selected' : '' %>><%= role.name %></option>
+                <% }) %>
+              </select>
+            </div>
+            <div>
+              <label for="status" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-stone-500">Estado</label>
+              <select id="status" name="status" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+                <option value="">Todos</option>
+                <option value="active" <%= filters.status === 'active' ? 'selected' : '' %>>Activos</option>
+                <option value="inactive" <%= filters.status === 'inactive' ? 'selected' : '' %>>Inactivos</option>
+              </select>
+            </div>
+            <div class="flex items-end gap-2">
+              <button type="submit" class="rounded-lg bg-stone-800 px-4 py-2 text-sm font-semibold text-white hover:bg-stone-700">Buscar</button>
+              <% if (emptyFilters) { %>
+                <a href="/admin/personal" class="rounded-lg border border-yellow-300 px-4 py-2 text-sm font-semibold text-amber-900 hover:bg-yellow-50">Limpiar</a>
+              <% } %>
+            </div>
+          </form>
+        </section>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-semibold text-amber-900">Cuentas del personal</h2>
+            <p class="text-sm text-stone-500">Los registros más recientes aparecen primero.</p>
+          </div>
+          <a href="/admin/personal?nuevo=1#formulario" class="inline-block rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700">+ Nuevo empleado</a>
+        </div>
+
+        <section class="overflow-x-auto rounded-xl border border-yellow-200 bg-white">
+          <% if (users.length === 0) { %>
+            <div class="p-8 text-center">
+              <p class="font-semibold text-stone-700"><%= emptyFilters ? 'No se encontraron cuentas con esos filtros.' : 'Aún no hay cuentas del personal.' %></p>
+              <p class="mt-1 text-sm text-stone-500"><%= emptyFilters ? 'Prueba con otra búsqueda o limpia los filtros.' : 'Crea la primera cuenta para comenzar.' %></p>
+              <div class="mt-4 flex justify-center gap-2">
+                <% if (emptyFilters) { %>
+                  <a href="/admin/personal" class="rounded-lg border border-yellow-300 px-4 py-2 text-sm font-semibold text-amber-900 hover:bg-yellow-50">Limpiar filtros</a>
+                <% } %>
+                <a href="/admin/personal?nuevo=1#formulario" class="rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700">Crear cuenta</a>
+              </div>
+            </div>
+          <% } else { %>
+            <table class="w-full text-left text-sm">
+              <thead class="border-b border-yellow-200 text-stone-500">
+                <tr>
+                  <th class="p-4 font-medium">Nombre</th>
+                  <th class="p-4 font-medium">Correo</th>
+                  <th class="p-4 font-medium">Teléfono</th>
+                  <th class="p-4 font-medium">Rol</th>
+                  <th class="p-4 font-medium">Estado</th>
+                  <th class="p-4 font-medium">Acciones</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-yellow-100">
+                <% users.forEach((user) => { const isSelf = String(user.id) === String(currentUser.id); %>
+                  <tr class="hover:bg-yellow-50">
+                    <td class="p-4">
+                      <div class="font-medium"><%= user.fullName %></div>
+                      <div class="text-xs text-stone-400">#<%= user.id %></div>
+                    </td>
+                    <td class="break-all p-4"><%= user.email %></td>
+                    <td class="p-4"><%= user.phone %></td>
+                    <td class="p-4"><span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-900"><%= user.roleName %></span></td>
+                    <td class="p-4">
+                      <span class="rounded-full px-3 py-1 text-xs <%= user.isActive ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800' %>"><%= user.isActive ? 'Activo' : 'Inactivo' %></span>
+                    </td>
+                    <td class="p-4">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <a href="/admin/personal?editar=<%= user.id %>#formulario" class="rounded-lg bg-indigo-700 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-800">Editar</a>
+                        <% if (isSelf) { %>
+                          <span class="rounded-lg bg-stone-100 px-3 py-2 text-sm text-stone-500">Tu cuenta</span>
+                        <% } else { %>
+                          <form action="/admin/personal/<%= user.id %>/estado" method="post" data-confirm="¿Seguro que quieres <%= user.isActive ? 'desactivar' : 'activar' %> la cuenta de <%= user.fullName %>?">
+                            <input type="hidden" name="redirectTo" value="<%= currentUrl %>">
+                            <button type="submit" class="rounded-lg px-3 py-2 text-sm font-semibold text-white <%= user.isActive ? 'bg-red-600 hover:bg-red-700' : 'bg-emerald-600 hover:bg-emerald-700' %>"><%= user.isActive ? 'Desactivar' : 'Activar' %></button>
+                          </form>
+                        <% } %>
+                      </div>
+                    </td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          <% } %>
+        </section>
+
+        <% if (total > 0) { %>
+          <div class="flex flex-wrap items-center justify-between gap-3 text-sm text-stone-600">
+            <p>Mostrando <%= from %>–<%= to %> de <%= total %> cuentas.</p>
+            <% if (totalPages > 1) { %>
+              <div class="flex items-center gap-2">
+                <% if (prevUrl) { %>
+                  <a href="<%= prevUrl %>" class="rounded-lg border border-yellow-300 px-3 py-2 font-semibold text-amber-900 hover:bg-yellow-50">Anterior</a>
+                <% } %>
+                <span class="px-2">Página <%= page %> de <%= totalPages %></span>
+                <% if (nextUrl) { %>
+                  <a href="<%= nextUrl %>" class="rounded-lg border border-yellow-300 px-3 py-2 font-semibold text-amber-900 hover:bg-yellow-50">Siguiente</a>
+                <% } %>
+              </div>
+            <% } %>
+          </div>
+        <% } %>
+
+        <% if (form.open) { %>
+          <section id="formulario" class="rounded-xl border border-amber-300 bg-white p-6">
+            <div class="mb-5 flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 class="text-xl font-semibold text-amber-900"><%= form.mode === 'edit' ? 'Editar cuenta' : 'Nuevo empleado' %></h2>
+                <p class="text-sm text-stone-500"><%= form.mode === 'edit' ? 'Actualiza los datos de la cuenta seleccionada.' : 'Crea una cuenta para un integrante del personal.' %></p>
+              </div>
+              <a href="/admin/personal" class="rounded-lg border border-yellow-300 px-3 py-2 text-sm font-semibold text-amber-900 hover:bg-yellow-50">Cerrar</a>
+            </div>
+
+            <% if (form.formError) { %>
+              <p role="alert" class="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"><%= form.formError %></p>
+            <% } %>
+
+            <form action="<%= form.mode === 'edit' ? `/admin/personal/${form.editingUser.id}` : '/admin/personal' %>" method="post" class="space-y-4" data-auth-form>
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label for="staff-name" class="mb-1 block text-sm font-medium text-stone-700">Nombre completo</label>
+                  <input id="staff-name" name="name" type="text" value="<%= form.values.name %>" autocomplete="name" required class="w-full rounded-lg border <%= form.errors.name ? 'border-red-400' : 'border-stone-300' %> px-3 py-2.5 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+                  <% if (form.errors.name) { %><p class="mt-1 text-xs text-red-600"><%= form.errors.name %></p><% } %>
+                </div>
+                <div>
+                  <label for="staff-phone" class="mb-1 block text-sm font-medium text-stone-700">Teléfono</label>
+                  <input id="staff-phone" name="phone" type="tel" value="<%= form.values.phone %>" autocomplete="tel" required class="w-full rounded-lg border <%= form.errors.phone ? 'border-red-400' : 'border-stone-300' %> px-3 py-2.5 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+                  <% if (form.errors.phone) { %><p class="mt-1 text-xs text-red-600"><%= form.errors.phone %></p><% } %>
+                </div>
+                <div>
+                  <label for="staff-email" class="mb-1 block text-sm font-medium text-stone-700">Correo</label>
+                  <input id="staff-email" name="email" type="email" value="<%= form.values.email %>" autocomplete="email" required class="w-full rounded-lg border <%= form.errors.email ? 'border-red-400' : 'border-stone-300' %> px-3 py-2.5 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+                  <% if (form.errors.email) { %><p class="mt-1 text-xs text-red-600"><%= form.errors.email %></p><% } %>
+                </div>
+                <div>
+                  <label for="staff-role" class="mb-1 block text-sm font-medium text-stone-700">Rol</label>
+                  <% const editingSelf = form.mode === 'edit' && form.editingUser && String(form.editingUser.id) === String(currentUser.id); %>
+                  <select id="staff-role" name="role" <%= editingSelf ? 'disabled' : '' %> class="w-full rounded-lg border <%= form.errors.role ? 'border-red-400' : 'border-stone-300' %> px-3 py-2.5 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200 <%= editingSelf ? 'bg-stone-100 text-stone-500' : '' %>">
+                    <% roles.forEach((role) => { %>
+                      <option value="<%= role.slug %>" <%= form.values.role === role.slug ? 'selected' : '' %>><%= role.name %></option>
+                    <% }) %>
+                  </select>
+                  <% if (editingSelf) { %>
+                    <input type="hidden" name="role" value="<%= form.values.role %>">
+                    <p class="mt-1 text-xs text-stone-500">No puedes cambiar tu propio rol.</p>
+                  <% } %>
+                  <% if (form.errors.role) { %><p class="mt-1 text-xs text-red-600"><%= form.errors.role %></p><% } %>
+                </div>
+                <div class="sm:col-span-2">
+                  <label for="staff-password" class="mb-1 block text-sm font-medium text-stone-700"><%= form.mode === 'edit' ? 'Nueva contraseña (opcional)' : 'Contraseña temporal' %></label>
+                  <div class="relative">
+                    <input id="staff-password" name="password" type="password" autocomplete="new-password" <%= form.mode === 'create' ? 'required minlength="8"' : 'minlength="8"' %> class="w-full rounded-lg border <%= form.errors.password ? 'border-red-400' : 'border-stone-300' %> px-3 py-2.5 pr-24 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+                    <button type="button" data-toggle-password="staff-password" aria-pressed="false" class="absolute inset-y-1 right-1 rounded-md px-3 text-xs font-semibold text-amber-700 hover:bg-amber-50">Mostrar</button>
+                  </div>
+                  <% if (form.errors.password) { %><p class="mt-1 text-xs text-red-600"><%= form.errors.password %></p><% } else { %><p class="mt-1 text-xs text-stone-500">Mínimo 8 caracteres. <%= form.mode === 'edit' ? 'Déjala vacía para conservar la actual.' : '' %></p><% } %>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap justify-end gap-2">
+                <a href="/admin/personal" class="rounded-lg border border-yellow-300 px-4 py-2 text-sm font-semibold text-amber-900 hover:bg-yellow-50">Cancelar</a>
+                <button type="submit" data-submit-button class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:cursor-wait">
+                  <span data-submit-label><%= form.mode === 'edit' ? 'Guardar cambios' : 'Crear cuenta' %></span>
+                  <span data-submit-loading class="hidden">Guardando…</span>
+                </button>
+              </div>
+            </form>
+          </section>
+        <% } %>
+      </main>
+      <footer class="border-t border-yellow-200 p-5 text-center text-xs text-stone-500">
+        Panel Administrativo · Usuarios y roles · Dulces Delicias
+      </footer>
+    </div>
+  </div>
+  <script src="/js/auth.js"></script>
+  <script src="/js/confirm.js"></script>
+</body>
+</html>

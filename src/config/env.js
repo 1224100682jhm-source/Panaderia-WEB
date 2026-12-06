@@ -38,7 +38,9 @@ module.exports = {
   session: {
     name: 'panaderia.sid',
     secret: process.env.SESSION_SECRET || 'local_dev_session_secret',
+    // Invitado/carrito: 7 días. Autenticado: 8 horas.
     maxAgeMs: 7 * 24 * 60 * 60 * 1000,
+    authenticatedMaxAgeMs: 8 * 60 * 60 * 1000,
   },
   seed: {
     adminEmail: (process.env.ADMIN_EMAIL || 'admin@panaderia.local').trim().toLowerCase(),

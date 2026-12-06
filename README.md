@@ -4,7 +4,9 @@ Base del backend de la panadería: Node.js 26, Express 5, EJS 3, PostgreSQL 16,
 `pg` y migraciones con `node-pg-migrate`. No usa ORM.
 
 Las páginas HTML de la raíz siguen siendo la demo estática de la sesión 01. La
-migración de pantallas a EJS ocurre en las sesiones siguientes.
+migración del resto de pantallas a EJS ocurre en las sesiones siguientes. La
+sesión 03 ya incorporó el acceso real, el registro de clientes, el cierre de
+sesión y la gestión de cuentas del personal en `/admin/personal`.
 
 ## Requisitos
 
@@ -111,6 +113,41 @@ hashean con `bcryptjs`; nunca se guardan en texto plano.
 Estos datos son ficticios y exclusivos de desarrollo. Configura valores reales
 solo mediante variables de entorno.
 
+## Acceso y gestión de personal
+
+Rutas disponibles en esta etapa:
+
+| Método | Ruta | Acceso |
+|---|---|---|
+| GET/POST | `/iniciar-sesion` | Público |
+| POST | `/cerrar-sesion` | Sesión autenticada |
+| GET/POST | `/crear-cuenta` | Público |
+| GET | `/mi-perfil` | Cliente autenticado |
+| GET/POST | `/admin/personal` | Administrador |
+| POST | `/admin/personal/:id` | Administrador |
+| POST | `/admin/personal/:id/estado` | Administrador |
+
+- Las contraseñas se guardan con `bcryptjs` (costo 12); nunca se muestran ni se
+  escriben en logs.
+- La sesión se guarda en PostgreSQL con `express-session` y
+  `connect-pg-simple`. Dura 8 horas autenticada y hasta 7 días como
+  invitado/carrito. Al iniciar sesión se regenera el identificador y se conserva
+  el carrito de la sesión.
+- El backend comprueba el rol en cada operación. Ocultar un botón no es
+  autorización suficiente.
+- El registro de cliente normaliza correo y teléfono, exige correo único y
+  contraseña de al menos 8 caracteres.
+- La gestión de personal permite listar, buscar, filtrar, crear, editar y
+  desactivar cuentas. No se borran físicamente para conservar historial. Un
+  administrador no puede desactivar su propia cuenta ni dejar el sistema sin
+  administradores activos.
+
+Pruebas de esta etapa:
+
+```powershell
+docker compose run --rm backend npm test
+```
+
 ## Estructura
 
 ```text
@@ -119,8 +156,12 @@ src/
   server.js              arranque HTTP
   config/                entorno, pool pg y sesión PostgreSQL
   controllers/           controladores
-  middlewares/           manejo de errores
+  middlewares/           sesión, roles, flash, origen y errores
+  models/                consultas parametrizadas con pg
   routes/                rutas
+  services/              reglas de negocio y transacciones
+  utils/                 normalización, errores, permisos y sesión
+  validators/            reglas de express-validator
 migrations/              esquema versionado
 seeds/dev.js             datos locales ficticios
 tests/                   pruebas con node:test

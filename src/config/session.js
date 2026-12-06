@@ -3,7 +3,7 @@
 const session = require('express-session');
 const PgSession = require('connect-pg-simple')(session);
 const { pool } = require('./db');
-const { session: sessionConfig } = require('./env');
+const { isProduction, session: sessionConfig } = require('./env');
 
 function createSessionMiddleware() {
   return session({
@@ -21,7 +21,7 @@ function createSessionMiddleware() {
     cookie: {
       httpOnly: true,
       sameSite: 'lax',
-      secure: false,
+      secure: isProduction,
       maxAge: sessionConfig.maxAgeMs,
     },
   });
