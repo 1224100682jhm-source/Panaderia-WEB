@@ -23,7 +23,13 @@ function flash(req, res, next) {
     req.session.flash.push({ type, message });
   };
 
-  next();
+  // Los mensajes son de un solo uso. Guardamos la sesión antes de continuar
+  // para que una petición inmediata no vuelva a leer el flash ya mostrado.
+  if (messages.length > 0 && req.session && typeof req.session.save === 'function') {
+    return req.session.save((error) => (error ? next(error) : next()));
+  }
+
+  return next();
 }
 
 module.exports = flash;

@@ -24,18 +24,17 @@
 
         <div class="mt-6 flex flex-wrap gap-3">
           <% if (can('administrador')) { %>
-            <a href="/admin/personal" class="rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700">Gestionar usuarios y roles</a>
+            <a href="/admin" class="rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700">Abrir dashboard</a>
+            <a href="/admin/personal" class="rounded-lg border border-amber-600 px-4 py-2 text-sm font-semibold text-amber-700 hover:bg-amber-50">Gestionar usuarios y roles</a>
+          <% } %>
+          <% if (can('empleado') || can('cocina') || can('repartidor') || can('administrador')) { %>
+            <a href="/admin/pedidos" class="rounded-lg border border-amber-600 px-4 py-2 text-sm font-semibold text-amber-700 hover:bg-amber-50">Abrir pedidos</a>
           <% } %>
           <% if (can('cliente')) { %>
             <a href="/mi-perfil" class="rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700">Ver mi perfil</a>
           <% } %>
           <a href="/catalogo" class="rounded-lg border border-amber-600 px-4 py-2 text-sm font-semibold text-amber-700 hover:bg-amber-50">Ver catálogo</a>
           <a href="/carrito" class="rounded-lg border border-amber-600 px-4 py-2 text-sm font-semibold text-amber-700 hover:bg-amber-50">Mi carrito</a>
-          <% if (!can('administrador') && !can('cliente')) { %>
-            <p class="w-full rounded-xl bg-amber-50 p-4 text-sm text-amber-900">
-              Tu sesión está activa. Las pantallas de operación para tu rol se conectarán en la siguiente etapa del proyecto.
-            </p>
-          <% } %>
         </div>
       <% } else { %>
         <p class="text-sm font-semibold uppercase tracking-wide text-amber-700">Panadería Dulces Delicias</p>

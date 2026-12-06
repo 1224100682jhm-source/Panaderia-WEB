@@ -1,30 +1,34 @@
-# Panadería Dulces Delicias — Backend
+# Panadería Dulces Delicias
 
-Base del backend de la panadería: Node.js 26, Express 5, EJS 3, PostgreSQL 16,
-`pg` y migraciones con `node-pg-migrate`. No usa ORM.
+Aplicación web de la panadería: Node.js 26, Express 5, EJS 3, PostgreSQL 16,
+`pg` y migraciones con `node-pg-migrate`. No usa ORM. Nginx 1.30 es el único
+punto de entrada público y el resto de servicios queda en la red interna de
+Docker Compose.
 
-Las páginas HTML de la raíz siguen siendo la demo estática de la sesión 01. La
-migración del resto de pantallas a EJS ocurre en las sesiones siguientes. La
-sesión 03 incorporó el acceso real, el registro de clientes, el cierre de sesión
-y la gestión de cuentas del personal en `/admin/personal`. La sesión 04 agregó el
-catálogo público, las categorías, las promociones, el detalle de producto y el
-carrito de sesión en `/catalogo`, `/categorias`, `/promociones`, `/producto/:id`
-y `/carrito`. La sesión 05 agregó el checkout para invitados y clientes, la
-creación transaccional del pedido, la confirmación y el ticket imprimible en
-`/checkout/acceso`, `/checkout/contacto`, `/checkout/pago`,
-`/checkout/confirmacion/:folio` y `/ticket/:folio`. La sesión 06 agregó la
-operación interna de pedidos en `/admin/pedidos`: consulta de pedidos activos,
-validación manual de pagos, asignación de repartidor, transiciones de
-preparación/entrega, descuento transaccional de stock al aceptar e historial de
-cambios. La sesión 07 agregó la administración del catálogo y del inventario de
-materias primas en `/admin/productos`, `/admin/categorias`, `/admin/precios`,
-`/admin/promociones` y `/admin/inventario`.
+La sesión 03 incorporó el acceso real, el registro de clientes, el cierre de
+sesión y la gestión de cuentas del personal en `/admin/personal`. La sesión 04
+agregó el catálogo público, las categorías, las promociones, el detalle de
+producto y el carrito de sesión en `/catalogo`, `/categorias`,
+`/promociones`, `/producto/:id` y `/carrito`. La sesión 05 agregó el checkout
+para invitados y clientes, la creación transaccional del pedido, la confirmación
+y el ticket imprimible en `/checkout/acceso`, `/checkout/contacto`,
+`/checkout/pago`, `/checkout/confirmacion/:folio` y `/ticket/:folio`. La sesión
+06 agregó la operación interna de pedidos en `/admin/pedidos`: consulta de
+pedidos activos, validación manual de pagos, asignación de repartidor,
+transiciones de preparación/entrega, descuento transaccional de stock al aceptar
+e historial de cambios. La sesión 07 agregó la administración del catálogo y del
+inventario de materias primas en `/admin/productos`, `/admin/categorias`,
+`/admin/precios`, `/admin/promociones` y `/admin/inventario`. La sesión 08 cerró
+la integración con el dashboard administrativo en `/admin`, la navegación entre
+módulos y el despliegue local con Nginx en `http://localhost:8080`.
 
 ## Requisitos
 
 - Docker Engine con Docker Compose.
+- Puerto `8080` libre en el host para Nginx.
 - No hace falta instalar Node.js en el host para levantar el entorno; la imagen
-  `node:26-alpine` incluye el runtime.
+  `node:26-alpine` incluye el runtime. Las imágenes usadas son
+  `node:26-alpine`, `postgres:16-alpine` y `nginx:1.30-alpine`.
 
 ## Menú interactivo (Windows)
 
@@ -40,11 +44,11 @@ El menú permite:
 1. Instalación completa en una PC nueva.
 2. Iniciar el entorno existente.
 3. Detener el entorno conservando datos.
-4. Reconstruir y reiniciar el backend.
+4. Reconstruir y reiniciar la aplicación.
 5. Aplicar migraciones.
 6. Sembrar o restaurar los datos demo.
 7. Ejecutar las pruebas.
-8. Ver estado y salud.
+8. Ver estado y salud en `http://localhost:8080`.
 9. Ver logs.
 10. Reinstalación limpia, con confirmación y borrado del volumen.
 0. Salir.
@@ -64,29 +68,48 @@ También acepta acciones directas para automatización:
 `-Yes` evita las preguntas de confirmación. Úsalo solo cuando sepas qué acción
 estás ejecutando; `reset` y `seed` modifican datos locales.
 
-## Levantar el entorno local manualmente
+## Inicio rápido
+
+Desde la raíz del repositorio:
 
 ```powershell
-docker compose build
-docker compose up -d db
-docker compose run --rm backend sh -c "npm run db:migrate && npm run db:seed"
-docker compose up -d backend
+docker compose up --build
 ```
 
-El backend y PostgreSQL quedan en la red interna de Compose. En esta sesión no
-se publica ningún puerto al host; la sesión 08 añadirá Nginx como única entrada
-en `http://localhost:8080`.
+La primera ejecución construye la imagen del backend, descarga PostgreSQL y
+Nginx, aplica las migraciones y siembra los datos demo solo si la base está
+vacía. Los healthchecks de `db`, `backend` y `nginx` permiten comprobar el estado
+con `docker compose ps`. Cuando Nginx esté disponible, abre:
 
-Comprobar el estado desde el contenedor:
+**http://localhost:8080**
+
+También se puede iniciar en segundo plano y esperar a los healthchecks:
 
 ```powershell
-docker compose exec backend node -e "fetch('http://127.0.0.1:3000/health').then(async r => { console.log(r.status, await r.text()); if (!r.ok) process.exit(1); })"
+docker compose up -d --build --wait
+docker compose ps
 ```
 
-Ejecutar las pruebas:
+Servicios y puertos:
+
+| Servicio | Imagen | Puerto publicado | Uso |
+|---|---|---|---|
+| `nginx` | `nginx:1.30-alpine` | `8080:80` | Único punto de entrada público |
+| `backend` | `node:26-alpine` | Ninguno (`expose: 3000`) | Aplicación Express |
+| `db` | `postgres:16-alpine` | Ninguno | PostgreSQL interno con volumen `pgdata` |
+| `migrate` | `node:26-alpine` | Ninguno | Migraciones y seed inicial; termina antes de arrancar el backend |
+
+Comprobar la salud desde el host:
 
 ```powershell
-docker compose exec backend npm test
+Invoke-WebRequest http://localhost:8080/health -UseBasicParsing
+```
+
+Ver logs:
+
+```powershell
+docker compose logs -f
+docker compose logs -f backend nginx
 ```
 
 Detener el entorno sin borrar datos:
@@ -99,6 +122,18 @@ Borrar también el volumen local (destructivo, solo desarrollo):
 
 ```powershell
 docker compose down -v
+```
+
+Después de cambiar código, reconstruir y reiniciar:
+
+```powershell
+docker compose up -d --build --wait
+```
+
+Ejecutar las pruebas:
+
+```powershell
+docker compose run --rm backend npm test
 ```
 
 ## Comandos de base de datos
@@ -135,6 +170,7 @@ Rutas disponibles en esta etapa:
 | POST | `/cerrar-sesion` | Sesión autenticada |
 | GET/POST | `/crear-cuenta` | Público |
 | GET | `/mi-perfil` | Cliente autenticado |
+| GET | `/admin` | Administrador (dashboard) |
 | GET/POST | `/admin/personal` | Administrador |
 | POST | `/admin/personal/:id` | Administrador |
 | POST | `/admin/personal/:id/estado` | Administrador |
@@ -187,7 +223,7 @@ Reglas aplicadas:
   PostgreSQL y se conserva hasta por 7 días. Al consultarlo se vuelve a
   comprobar el stock: las cantidades se ajustan o el producto se marca agotado.
 - Los productos inactivos o eliminados se retiran del carrito al consultarlo.
-- El checkout continúa pendiente para la sesión 05.
+- El checkout completo se incorporó en la sesión 05.
 
 Pruebas de esta etapa:
 
@@ -304,6 +340,61 @@ docker compose build backend
 docker compose run --rm backend npm test
 ```
 
+## Dashboard administrativo
+
+La sesión 08 conectó el dashboard con datos reales de PostgreSQL. Solo el rol
+`administrador` puede consultarlo; los demás roles reciben `403` y un invitado
+se redirige a `/iniciar-sesion` con `returnTo`.
+
+| Método | Ruta | Acceso | Resultado |
+|---|---|---|---|
+| GET | `/admin` | Administrador | Ventas, ingresos, unidades, productos más vendidos y actividad por hora del periodo seleccionado |
+| GET | `/admin?periodo=dia` | Administrador | Periodo actual (por defecto) |
+| GET | `/admin?periodo=semana` | Administrador | Semana actual |
+| GET | `/admin?periodo=mes` | Administrador | Mes actual |
+
+Definiciones aplicadas:
+
+- **Ventas**: número de pedidos con estado `entregado`.
+- **Ingresos**: suma de `payments.amount` con estado `validated` de esos pedidos
+  entregados.
+- **Unidades vendidas**: suma de `order_items.quantity` de los pedidos
+  entregados.
+- **Productos más vendidos**: cantidades de `order_items` agrupadas por el
+  nombre guardado en el pedido, ordenadas de mayor a menor (máximo 5).
+- **Hora de mayor actividad**: pedidos entregados agrupados por la hora local de
+  `orders.created_at`; se muestra el rango con más pedidos.
+- Los periodos se calculan con `date_trunc` en `America/Mexico_City` y usan
+  `created_at` del pedido como referencia para ventas, unidades, productos y
+  horarios. El fin del rango es exclusivo.
+- Si no hay pedidos entregados se muestran estados vacíos, no cifras fijas. Si
+  una consulta falla, esa sección se marca como no disponible y se puede
+  reintentar sin romper el resto del dashboard.
+- Auditoría y cierre de caja quedan fuera de esta versión, igual que los reportes
+  adicionales, los proveedores externos y los pagos en línea.
+
+Pruebas de esta etapa:
+
+```powershell
+docker compose run --rm backend npm test
+```
+
+## Despliegue local con Nginx
+
+- `nginx` es el único servicio con puerto publicado (`8080:80`). El backend solo
+  usa `expose: 3000` y PostgreSQL no publica puertos.
+- `db` guarda los datos en el volumen `pgdata`; `docker compose down` conserva el
+  volumen y `docker compose down -v` lo borra.
+- El servicio `migrate` aplica las migraciones y ejecuta el seed solo cuando la
+  base está vacía. El backend arranca después de que `migrate` termina
+  correctamente.
+- `db`, `backend` y `nginx` tienen healthchecks. `nginx` espera a que el backend
+  esté sano antes de arrancar.
+- Los valores por defecto de Compose son ficticios y solo para desarrollo:
+  `panaderia_dev`, `panaderia_dev_only`, `local_dev_session_secret` y las cuentas
+  demo. Cámbialos por variables de entorno antes de cualquier uso real.
+- `.env` está ignorado por Git y no debe contener valores reales.
+
 ## Estructura
 
 ```text
@@ -320,9 +411,13 @@ src/
   validators/            reglas de express-validator
 migrations/              esquema versionado
 seeds/dev.js             datos locales ficticios
+scripts/                 migración, seed condicional y menú de Windows
 tests/                   pruebas con node:test
 views/                   plantillas EJS
 public/                  archivos estáticos
+nginx/                   configuración de Nginx
+docker-compose.yml       servicios db, migrate, backend y nginx
+Dockerfile               imagen node:26-alpine del backend
 ```
 
 ## Variables de entorno

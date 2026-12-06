@@ -158,35 +158,35 @@ function Test-DatabaseInitialized {
 }
 
 function Invoke-HealthCheck {
-    $js = "fetch('http://127.0.0.1:3000/health').then(async r => { const body = await r.text(); console.log(r.status, body); if (!r.ok) process.exit(1); }).catch(() => process.exit(1));"
-    Invoke-Compose -ComposeArgs @('exec', '-T', 'backend', 'node', '-e', $js)
+    $url = 'http://localhost:8080/health'
+
+    try {
+        $response = Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 15
+    }
+    catch {
+        throw "La aplicación no responde en $url. Revisa 'docker compose ps' y los logs con 'docker compose logs'."
+    }
+
+    Write-Host "GET $url -> $($response.StatusCode) $($response.Content)" -ForegroundColor DarkGray
+
+    if ($response.StatusCode -ne 200) {
+        throw "La aplicación respondió con estado $($response.StatusCode) en $url."
+    }
 }
 
 function Invoke-FullSetup {
     Ensure-Docker
     Write-Header 'Instalación completa en una PC nueva'
 
-    if (-not (Confirm-Action -Message 'Se reconstruirá la imagen y se resembrarán los datos demo (el stock vuelve a 20). ¿Continuar?' -DefaultYes $true)) {
+    if (-not (Confirm-Action -Message 'Se reconstruirá la imagen y se iniciará la aplicación con migraciones y seed inicial automáticos. ¿Continuar?' -DefaultYes $true)) {
         Write-Warn 'Operación cancelada.'
         return
     }
 
-    Write-Step 'Construyendo la imagen del backend'
-    Invoke-Compose -ComposeArgs @('build')
+    Write-Step 'Construyendo imágenes y levantando servicios'
+    Invoke-Compose -ComposeArgs @('up', '-d', '--build', '--wait')
 
-    Write-Step 'Levantando PostgreSQL'
-    Invoke-Compose -ComposeArgs @('up', '-d', 'db', '--wait')
-
-    Write-Step 'Aplicando migraciones'
-    Invoke-Compose -ComposeArgs @('run', '--rm', 'backend', 'npm', 'run', 'db:migrate')
-
-    Write-Step 'Sembrando datos demo'
-    Invoke-Compose -ComposeArgs @('run', '--rm', 'backend', 'npm', 'run', 'db:seed')
-
-    Write-Step 'Levantando el backend'
-    Invoke-Compose -ComposeArgs @('up', '-d', 'backend', '--wait')
-
-    Write-Step 'Comprobando la conexión con PostgreSQL'
+    Write-Step 'Comprobando la salud en http://localhost:8080'
     Invoke-HealthCheck
 
     Write-Step 'Ejecutando pruebas'
@@ -194,14 +194,14 @@ function Invoke-FullSetup {
 
     Write-Ok 'Instalación completa terminada.'
     Write-Host ''
+    Write-Host 'Abre http://localhost:8080 en el navegador.' -ForegroundColor Yellow
+    Write-Host ''
     Write-Host 'Cuentas demo (contraseña: panaderia_dev_only):' -ForegroundColor Yellow
     Write-Host '  admin@panaderia.local'
     Write-Host '  empleado@panaderia.local'
     Write-Host '  cocina@panaderia.local'
     Write-Host '  repartidor@panaderia.local'
     Write-Host '  cliente@panaderia.local'
-    Write-Host ''
-    Write-Host 'El acceso HTTP público llegará en la sesión 08 con Nginx.' -ForegroundColor DarkGray
 }
 
 function Invoke-Start {
@@ -211,19 +211,9 @@ function Invoke-Start {
     Write-Step 'Levantando servicios y construyendo si hace falta'
     Invoke-Compose -ComposeArgs @('up', '-d', '--build', '--wait')
 
-    if (-not (Test-DatabaseInitialized)) {
-        Write-Warn 'La base de datos no tiene migraciones aplicadas.'
-        if (Confirm-Action -Message '¿Ejecutar la instalación completa ahora?' -DefaultYes $true) {
-            Invoke-FullSetup
-            return
-        }
-        Write-Warn 'El backend arrancó, pero las tablas de la aplicación todavía no existen.'
-        return
-    }
-
-    Write-Step 'Comprobando la salud del backend'
+    Write-Step 'Comprobando la salud en http://localhost:8080'
     Invoke-HealthCheck
-    Write-Ok 'Entorno iniciado y base de datos inicializada.'
+    Write-Ok 'Entorno iniciado. Abre http://localhost:8080'
 }
 
 function Invoke-Stop {
@@ -235,11 +225,10 @@ function Invoke-Stop {
 
 function Invoke-Restart {
     Ensure-Docker
-    Write-Header 'Reconstruir y reiniciar el backend'
-    Invoke-Compose -ComposeArgs @('build', 'backend')
-    Invoke-Compose -ComposeArgs @('up', '-d', '--force-recreate', '--wait', 'backend')
+    Write-Header 'Reconstruir y reiniciar la aplicación'
+    Invoke-Compose -ComposeArgs @('up', '-d', '--build', '--wait')
     Invoke-HealthCheck
-    Write-Ok 'Backend reconstruido y saludable.'
+    Write-Ok 'Aplicación reconstruida y saludable en http://localhost:8080'
 }
 
 function Invoke-Migrate {
@@ -289,7 +278,7 @@ function Invoke-Status {
         Invoke-HealthCheck
     }
     catch {
-        Write-Warn 'El backend no responde. Puedes iniciar el entorno con la opción 2.'
+        Write-Warn 'La aplicación no responde en http://localhost:8080. Puedes iniciar el entorno con la opción 2.'
     }
 }
 
@@ -300,10 +289,11 @@ function Invoke-Logs {
     $services = @('backend')
 
     if ($Prompt) {
-        $choice = Read-Host '¿Qué logs quieres ver? [1] backend [2] db [3] ambos (1)'
+        $choice = Read-Host '¿Qué logs quieres ver? [1] backend [2] db [3] nginx [4] todos (1)'
         switch ($choice) {
             '2' { $services = @('db') }
-            '3' { $services = @('backend', 'db') }
+            '3' { $services = @('nginx') }
+            '4' { $services = @('backend', 'db', 'nginx') }
             default { $services = @('backend') }
         }
     }
@@ -364,11 +354,11 @@ function Show-Menu {
     Write-Host '  1. Instalación completa en PC nueva'
     Write-Host '  2. Iniciar entorno'
     Write-Host '  3. Detener entorno'
-    Write-Host '  4. Reconstruir y reiniciar backend'
+    Write-Host '  4. Reconstruir y reiniciar la aplicación'
     Write-Host '  5. Aplicar migraciones'
     Write-Host '  6. Sembrar / restaurar datos demo'
     Write-Host '  7. Ejecutar pruebas'
-    Write-Host '  8. Ver estado y salud'
+    Write-Host '  8. Ver estado y salud (http://localhost:8080)'
     Write-Host '  9. Ver logs'
     Write-Host ' 10. Reinstalación limpia (borra el volumen)'
     Write-Host '  0. Salir'

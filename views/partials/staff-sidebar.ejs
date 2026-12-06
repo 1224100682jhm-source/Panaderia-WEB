@@ -1,19 +1,29 @@
+<%
+  const ordersLabel = currentUser.role === 'cocina'
+    ? 'Preparación'
+    : currentUser.role === 'repartidor'
+      ? 'Mis entregas'
+      : 'Pedidos';
+  const isDashboard = currentPath === '/admin' || currentPath.startsWith('/admin/dashboard');
+%>
 <aside class="fixed inset-y-0 left-0 z-20 hidden w-64 flex-col overflow-y-auto border-r border-yellow-200 bg-white p-5 lg:flex">
   <a href="/" class="mb-8 text-xl font-semibold text-amber-900">🥐 Dulces Delicias</a>
   <nav class="space-y-2 text-sm">
-    <span class="block rounded-lg px-3 py-2 text-stone-400">Dashboard <span class="ml-1 text-[10px] uppercase tracking-wide">Próximamente</span></span>
-    <a href="/admin/pedidos" class="block rounded-lg px-3 py-2 <%= currentPath.startsWith('/admin/pedidos') ? 'bg-amber-100 font-semibold text-amber-800' : 'text-stone-700 hover:bg-yellow-50' %>" <%= currentPath.startsWith('/admin/pedidos') ? 'aria-current="page"' : '' %>>Pedidos</a>
+    <% if (can('administrador')) { %>
+      <a href="/admin" class="block rounded-lg px-3 py-2 <%= isDashboard ? 'bg-amber-100 font-semibold text-amber-800' : 'text-stone-700 hover:bg-yellow-50' %>" <%= isDashboard ? 'aria-current="page"' : '' %>>📊 Dashboard</a>
+    <% } %>
+    <a href="/admin/pedidos" class="block rounded-lg px-3 py-2 <%= currentPath.startsWith('/admin/pedidos') ? 'bg-amber-100 font-semibold text-amber-800' : 'text-stone-700 hover:bg-yellow-50' %>" <%= currentPath.startsWith('/admin/pedidos') ? 'aria-current="page"' : '' %>>🧾 <%= ordersLabel %></a>
     <% if (can('administrador')) { %>
       <p class="px-3 pt-2 text-xs font-semibold uppercase tracking-wide text-stone-400">Catálogo</p>
-      <a href="/admin/productos" class="block rounded-lg px-3 py-2 <%= currentPath.startsWith('/admin/productos') ? 'bg-amber-100 font-semibold text-amber-800' : 'text-stone-700 hover:bg-yellow-50' %>" <%= currentPath.startsWith('/admin/productos') ? 'aria-current="page"' : '' %>>Productos</a>
-      <a href="/admin/categorias" class="block rounded-lg px-3 py-2 <%= currentPath.startsWith('/admin/categorias') ? 'bg-amber-100 font-semibold text-amber-800' : 'text-stone-700 hover:bg-yellow-50' %>" <%= currentPath.startsWith('/admin/categorias') ? 'aria-current="page"' : '' %>>Categorías</a>
-      <a href="/admin/precios" class="block rounded-lg px-3 py-2 <%= currentPath.startsWith('/admin/precios') ? 'bg-amber-100 font-semibold text-amber-800' : 'text-stone-700 hover:bg-yellow-50' %>" <%= currentPath.startsWith('/admin/precios') ? 'aria-current="page"' : '' %>>Precios</a>
-      <a href="/admin/promociones" class="block rounded-lg px-3 py-2 <%= currentPath.startsWith('/admin/promociones') ? 'bg-amber-100 font-semibold text-amber-800' : 'text-stone-700 hover:bg-yellow-50' %>" <%= currentPath.startsWith('/admin/promociones') ? 'aria-current="page"' : '' %>>Promociones</a>
-      <a href="/admin/inventario" class="block rounded-lg px-3 py-2 <%= currentPath.startsWith('/admin/inventario') ? 'bg-amber-100 font-semibold text-amber-800' : 'text-stone-700 hover:bg-yellow-50' %>" <%= currentPath.startsWith('/admin/inventario') ? 'aria-current="page"' : '' %>>Inventario</a>
+      <a href="/admin/productos" class="block rounded-lg px-3 py-2 <%= currentPath.startsWith('/admin/productos') ? 'bg-amber-100 font-semibold text-amber-800' : 'text-stone-700 hover:bg-yellow-50' %>" <%= currentPath.startsWith('/admin/productos') ? 'aria-current="page"' : '' %>>🥖 Productos</a>
+      <a href="/admin/categorias" class="block rounded-lg px-3 py-2 <%= currentPath.startsWith('/admin/categorias') ? 'bg-amber-100 font-semibold text-amber-800' : 'text-stone-700 hover:bg-yellow-50' %>" <%= currentPath.startsWith('/admin/categorias') ? 'aria-current="page"' : '' %>>🗂️ Categorías</a>
+      <a href="/admin/precios" class="block rounded-lg px-3 py-2 <%= currentPath.startsWith('/admin/precios') ? 'bg-amber-100 font-semibold text-amber-800' : 'text-stone-700 hover:bg-yellow-50' %>" <%= currentPath.startsWith('/admin/precios') ? 'aria-current="page"' : '' %>>💲 Precios</a>
+      <a href="/admin/promociones" class="block rounded-lg px-3 py-2 <%= currentPath.startsWith('/admin/promociones') ? 'bg-amber-100 font-semibold text-amber-800' : 'text-stone-700 hover:bg-yellow-50' %>" <%= currentPath.startsWith('/admin/promociones') ? 'aria-current="page"' : '' %>>🏷️ Promociones</a>
+      <a href="/admin/inventario" class="block rounded-lg px-3 py-2 <%= currentPath.startsWith('/admin/inventario') ? 'bg-amber-100 font-semibold text-amber-800' : 'text-stone-700 hover:bg-yellow-50' %>" <%= currentPath.startsWith('/admin/inventario') ? 'aria-current="page"' : '' %>>📦 Inventario</a>
       <p class="px-3 pt-2 text-xs font-semibold uppercase tracking-wide text-stone-400">Configuración</p>
-      <a href="/admin/personal" class="block rounded-lg px-3 py-2 <%= currentPath.startsWith('/admin/personal') ? 'bg-amber-100 font-semibold text-amber-800' : 'text-stone-700 hover:bg-yellow-50' %>" <%= currentPath.startsWith('/admin/personal') ? 'aria-current="page"' : '' %>>Usuarios y roles</a>
+      <a href="/admin/personal" class="block rounded-lg px-3 py-2 <%= currentPath.startsWith('/admin/personal') ? 'bg-amber-100 font-semibold text-amber-800' : 'text-stone-700 hover:bg-yellow-50' %>" <%= currentPath.startsWith('/admin/personal') ? 'aria-current="page"' : '' %>>👥 Usuarios y roles</a>
     <% } %>
-    <span class="block rounded-lg px-3 py-2 text-stone-400">Sucursales <span class="ml-1 text-[10px] uppercase tracking-wide">Próximamente</span></span>
+    <span class="block rounded-lg px-3 py-2 text-stone-400">🏪 Sucursales <span class="ml-1 text-[10px] uppercase tracking-wide">Próximamente</span></span>
   </nav>
   <div class="mt-auto border-t border-yellow-100 pt-4">
     <p class="px-3 text-xs text-stone-500">Sesión: <b><%= currentUser.fullName %></b></p>
@@ -30,14 +40,17 @@
     <details class="relative">
       <summary class="cursor-pointer rounded-lg border border-yellow-300 px-3 py-2 text-sm font-semibold text-amber-900">Menú</summary>
       <nav class="absolute right-0 z-30 mt-2 max-h-[80vh] w-64 overflow-y-auto rounded-xl border border-yellow-200 bg-white p-3 text-sm shadow-lg">
-        <a href="/admin/pedidos" class="block rounded-lg px-3 py-2 <%= currentPath.startsWith('/admin/pedidos') ? 'bg-amber-100 font-semibold text-amber-800' : 'hover:bg-yellow-50' %>">Pedidos</a>
         <% if (can('administrador')) { %>
-          <a href="/admin/productos" class="block rounded-lg px-3 py-2 <%= currentPath.startsWith('/admin/productos') ? 'bg-amber-100 font-semibold text-amber-800' : 'hover:bg-yellow-50' %>">Productos</a>
-          <a href="/admin/categorias" class="block rounded-lg px-3 py-2 <%= currentPath.startsWith('/admin/categorias') ? 'bg-amber-100 font-semibold text-amber-800' : 'hover:bg-yellow-50' %>">Categorías</a>
-          <a href="/admin/precios" class="block rounded-lg px-3 py-2 <%= currentPath.startsWith('/admin/precios') ? 'bg-amber-100 font-semibold text-amber-800' : 'hover:bg-yellow-50' %>">Precios</a>
-          <a href="/admin/promociones" class="block rounded-lg px-3 py-2 <%= currentPath.startsWith('/admin/promociones') ? 'bg-amber-100 font-semibold text-amber-800' : 'hover:bg-yellow-50' %>">Promociones</a>
-          <a href="/admin/inventario" class="block rounded-lg px-3 py-2 <%= currentPath.startsWith('/admin/inventario') ? 'bg-amber-100 font-semibold text-amber-800' : 'hover:bg-yellow-50' %>">Inventario</a>
-          <a href="/admin/personal" class="block rounded-lg px-3 py-2 <%= currentPath.startsWith('/admin/personal') ? 'bg-amber-100 font-semibold text-amber-800' : 'hover:bg-yellow-50' %>">Usuarios y roles</a>
+          <a href="/admin" class="block rounded-lg px-3 py-2 <%= isDashboard ? 'bg-amber-100 font-semibold text-amber-800' : 'hover:bg-yellow-50' %>" <%= isDashboard ? 'aria-current="page"' : '' %>>📊 Dashboard</a>
+        <% } %>
+        <a href="/admin/pedidos" class="block rounded-lg px-3 py-2 <%= currentPath.startsWith('/admin/pedidos') ? 'bg-amber-100 font-semibold text-amber-800' : 'hover:bg-yellow-50' %>" <%= currentPath.startsWith('/admin/pedidos') ? 'aria-current="page"' : '' %>>🧾 <%= ordersLabel %></a>
+        <% if (can('administrador')) { %>
+          <a href="/admin/productos" class="block rounded-lg px-3 py-2 <%= currentPath.startsWith('/admin/productos') ? 'bg-amber-100 font-semibold text-amber-800' : 'hover:bg-yellow-50' %>" <%= currentPath.startsWith('/admin/productos') ? 'aria-current="page"' : '' %>>🥖 Productos</a>
+          <a href="/admin/categorias" class="block rounded-lg px-3 py-2 <%= currentPath.startsWith('/admin/categorias') ? 'bg-amber-100 font-semibold text-amber-800' : 'hover:bg-yellow-50' %>" <%= currentPath.startsWith('/admin/categorias') ? 'aria-current="page"' : '' %>>🗂️ Categorías</a>
+          <a href="/admin/precios" class="block rounded-lg px-3 py-2 <%= currentPath.startsWith('/admin/precios') ? 'bg-amber-100 font-semibold text-amber-800' : 'hover:bg-yellow-50' %>" <%= currentPath.startsWith('/admin/precios') ? 'aria-current="page"' : '' %>>💲 Precios</a>
+          <a href="/admin/promociones" class="block rounded-lg px-3 py-2 <%= currentPath.startsWith('/admin/promociones') ? 'bg-amber-100 font-semibold text-amber-800' : 'hover:bg-yellow-50' %>" <%= currentPath.startsWith('/admin/promociones') ? 'aria-current="page"' : '' %>>🏷️ Promociones</a>
+          <a href="/admin/inventario" class="block rounded-lg px-3 py-2 <%= currentPath.startsWith('/admin/inventario') ? 'bg-amber-100 font-semibold text-amber-800' : 'hover:bg-yellow-50' %>" <%= currentPath.startsWith('/admin/inventario') ? 'aria-current="page"' : '' %>>📦 Inventario</a>
+          <a href="/admin/personal" class="block rounded-lg px-3 py-2 <%= currentPath.startsWith('/admin/personal') ? 'bg-amber-100 font-semibold text-amber-800' : 'hover:bg-yellow-50' %>" <%= currentPath.startsWith('/admin/personal') ? 'aria-current="page"' : '' %>>👥 Usuarios y roles</a>
         <% } %>
         <p class="mt-2 truncate px-3 text-xs text-stone-500"><%= currentUser.fullName %> · <%= currentUser.roleName %></p>
         <form action="/cerrar-sesion" method="post" class="mt-2">

@@ -1,6 +1,7 @@
 'use strict';
 
 const express = require('express');
+const AdminDashboardController = require('../controllers/AdminDashboardController');
 const AdminUserController = require('../controllers/AdminUserController');
 const { requireRole } = require('../middlewares/auth');
 const {
@@ -9,6 +10,12 @@ const {
 } = require('../validators/users');
 
 const router = express.Router();
+
+router.get(
+  '/admin',
+  requireRole('administrador'),
+  AdminDashboardController.index,
+);
 
 router.get(
   '/admin/personal',
