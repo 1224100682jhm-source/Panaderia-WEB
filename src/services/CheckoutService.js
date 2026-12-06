@@ -19,26 +19,11 @@ const {
   buildSlots,
   scheduleSummary,
 } = require('../utils/pickup');
-
-const STATUS_LABELS = {
-  recibido: 'Recibido',
-  en_preparacion: 'En preparación',
-  listo_despacho: 'Listo para despacho',
-  en_camino: 'En camino',
-  listo_recoger: 'Listo para recoger',
-  entregado: 'Entregado',
-};
-
-const PAYMENT_STATUS_LABELS = {
-  pending: 'Pendiente de validación',
-  validated: 'Validado',
-  rejected: 'Rechazado',
-};
-
-const PAYMENT_METHOD_LABELS = {
-  transferencia: 'Transferencia / depósito',
-  terminal: 'Terminal física en sucursal',
-};
+const {
+  STATUS_LABELS,
+  PAYMENT_STATUS_LABELS,
+  PAYMENT_METHOD_LABELS,
+} = require('../utils/orderStatus');
 
 const DEFAULT_TRANSFER_INSTRUCTIONS =
   'Esta es una simulación local. No transfieras dinero real. Los datos bancarios son ficticios y solo sirven para probar el flujo de validación manual.';
@@ -628,9 +613,15 @@ async function getOrderForViewer(folio, { user = null, token = '', session = nul
     Boolean(user) &&
     order.userId !== null &&
     Number(order.userId) === Number(user.id);
+  const courierAssigned =
+    Boolean(user) &&
+    user.role === 'repartidor' &&
+    Boolean(data.delivery) &&
+    Number(data.delivery.courier_id) === Number(user.id);
   const staff =
     Boolean(user) &&
-    ['empleado', 'cocina', 'repartidor', 'administrador'].includes(user.role);
+    (['empleado', 'cocina', 'administrador'].includes(user.role) ||
+      courierAssigned);
   const sessionToken =
     session && session.orderTokens ? session.orderTokens[folio] : null;
   const tokenAllowed =

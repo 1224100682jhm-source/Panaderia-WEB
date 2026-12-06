@@ -1,0 +1,256 @@
+<% const statusClasses = {
+  recibido: 'bg-amber-100 text-amber-800',
+  en_preparacion: 'bg-indigo-100 text-indigo-800',
+  listo_despacho: 'bg-sky-100 text-sky-800',
+  listo_recoger: 'bg-sky-100 text-sky-800',
+  en_camino: 'bg-purple-100 text-purple-800',
+  entregado: 'bg-emerald-100 text-emerald-800'
+}; %>
+<% const paymentClasses = {
+  pending: 'bg-amber-100 text-amber-800',
+  validated: 'bg-emerald-100 text-emerald-800',
+  rejected: 'bg-red-100 text-red-800'
+}; %>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> | Dulces Delicias</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-yellow-50 text-stone-800">
+  <div class="min-h-screen lg:flex">
+    <%- include('../partials/staff-sidebar') %>
+
+    <div class="min-w-0 flex-1 lg:ml-64">
+      <main class="mx-auto max-w-6xl space-y-6 p-4 py-8">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <a href="/admin/pedidos" class="text-sm font-semibold text-amber-700 hover:text-amber-900">← Volver a pedidos</a>
+            <h1 class="mt-2 text-3xl font-semibold text-amber-900">Pedido <%= order.folio %></h1>
+            <p class="mt-1 text-sm text-stone-500">Creado el <%= formatDateTime(order.createdAt) %></p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="rounded-full px-3 py-1 text-xs font-semibold <%= statusClasses[order.status] || 'bg-stone-100 text-stone-700' %>"><%= order.statusLabel %></span>
+            <a href="/ticket/<%= encodeURIComponent(order.folio) %>" target="_blank" rel="noopener" class="rounded-lg border border-yellow-300 px-3 py-2 text-sm font-semibold text-amber-900 hover:bg-yellow-50">Ver ticket</a>
+          </div>
+        </div>
+
+        <%- include('../partials/flash') %>
+
+        <% if (paymentWarning) { %>
+          <p role="alert" class="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900"><%= paymentWarning %></p>
+        <% } %>
+
+        <div class="grid gap-6 lg:grid-cols-3">
+          <div class="space-y-6 lg:col-span-2">
+            <section class="rounded-xl border border-yellow-200 bg-white p-5">
+              <h2 class="text-lg font-semibold text-amber-900">Cliente y entrega</h2>
+              <dl class="mt-4 grid gap-4 text-sm sm:grid-cols-2">
+                <div>
+                  <dt class="text-xs font-semibold uppercase tracking-wide text-stone-500">Cliente</dt>
+                  <dd class="mt-1 font-medium"><%= order.customer.name %></dd>
+                  <dd class="text-stone-600"><%= order.customer.email %></dd>
+                  <dd class="text-stone-600"><%= order.customer.phone %></dd>
+                </div>
+                <div>
+                  <dt class="text-xs font-semibold uppercase tracking-wide text-stone-500">Tipo de entrega</dt>
+                  <dd class="mt-1 font-medium"><%= order.deliveryTypeLabel %></dd>
+                  <% if (order.deliveryType === 'recogida') { %>
+                    <dd class="text-stone-600"><%= order.branch ? order.branch.name : 'Sucursal no disponible' %></dd>
+                    <% if (order.branch && order.branch.address) { %><dd class="text-stone-600"><%= order.branch.address %></dd><% } %>
+                    <% if (order.pickupAt) { %><dd class="text-stone-600">Recoger: <%= formatDateTime(order.pickupAt) %></dd><% } %>
+                  <% } else if (order.address) { %>
+                    <dd class="text-stone-600"><%= order.address.line %> <%= order.address.number %><%= order.address.interior ? ` int. ${order.address.interior}` : '' %></dd>
+                    <dd class="text-stone-600"><%= order.address.neighborhood %>, C.P. <%= order.address.postalCode %></dd>
+                    <% if (order.address.references) { %><dd class="text-stone-600">Referencias: <%= order.address.references %></dd><% } %>
+                  <% } %>
+                </div>
+              </dl>
+            </section>
+
+            <section class="rounded-xl border border-yellow-200 bg-white p-5">
+              <h2 class="text-lg font-semibold text-amber-900">Productos</h2>
+              <div class="mt-4 overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                  <thead class="border-b border-yellow-200 text-stone-500">
+                    <tr>
+                      <th class="py-2 pr-3 font-medium">Producto</th>
+                      <th class="py-2 pr-3 font-medium">Precio</th>
+                      <th class="py-2 pr-3 font-medium">Cantidad</th>
+                      <th class="py-2 text-right font-medium">Importe</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-yellow-100">
+                    <% order.items.forEach((item) => { %>
+                      <tr>
+                        <td class="py-3 pr-3">
+                          <div class="font-medium"><%= item.name %></div>
+                          <% if (item.unitDiscountPercent > 0) { %>
+                            <div class="text-xs text-emerald-700">Descuento <%= formatPercent(item.unitDiscountPercent) %></div>
+                          <% } %>
+                        </td>
+                        <td class="py-3 pr-3"><%= formatMoney(item.unitPrice) %></td>
+                        <td class="py-3 pr-3"><%= item.quantity %></td>
+                        <td class="py-3 text-right font-medium"><%= formatMoney(item.lineTotal) %></td>
+                      </tr>
+                    <% }) %>
+                  </tbody>
+                </table>
+              </div>
+              <dl class="mt-4 space-y-1 border-t border-yellow-100 pt-4 text-sm">
+                <div class="flex justify-between"><dt class="text-stone-600">Subtotal</dt><dd><%= formatMoney(order.subtotal) %></dd></div>
+                <div class="flex justify-between"><dt class="text-stone-600">Descuentos</dt><dd>-<%= formatMoney(order.discountTotal) %></dd></div>
+                <div class="flex justify-between text-base font-semibold text-amber-900"><dt>Total</dt><dd><%= formatMoney(order.total) %></dd></div>
+              </dl>
+            </section>
+
+            <section class="rounded-xl border border-yellow-200 bg-white p-5">
+              <h2 class="text-lg font-semibold text-amber-900">Historial</h2>
+              <% if (order.history.length === 0) { %>
+                <p class="mt-3 text-sm text-stone-500">Aún no hay movimientos registrados.</p>
+              <% } else { %>
+                <ol class="mt-4 space-y-4">
+                  <% order.history.forEach((entry) => { %>
+                    <li class="border-l-2 border-amber-200 pl-4">
+                      <div class="flex flex-wrap items-center gap-2 text-sm">
+                        <% if (entry.isNote) { %>
+                          <span class="rounded-full bg-stone-100 px-2 py-0.5 text-xs font-semibold text-stone-700">Nota</span>
+                          <span class="font-medium"><%= entry.newStatusLabel %></span>
+                        <% } else { %>
+                          <span class="font-medium"><%= entry.previousStatusLabel || 'Inicio' %></span>
+                          <span aria-hidden="true">→</span>
+                          <span class="font-semibold text-amber-900"><%= entry.newStatusLabel %></span>
+                        <% } %>
+                        <span class="text-xs text-stone-500"><%= formatDateTime(entry.createdAt) %></span>
+                      </div>
+                      <% if (entry.note) { %><p class="mt-1 text-sm text-stone-600"><%= entry.note %></p><% } %>
+                      <p class="mt-1 text-xs text-stone-400"><%= entry.changedByName ? `Por ${entry.changedByName}` : 'Sin usuario registrado' %></p>
+                    </li>
+                  <% }) %>
+                </ol>
+              <% } %>
+            </section>
+          </div>
+
+          <div class="space-y-6">
+            <section class="rounded-xl border border-yellow-200 bg-white p-5">
+              <h2 class="text-lg font-semibold text-amber-900">Acciones</h2>
+              <% if (actions.length === 0) { %>
+                <p class="mt-3 text-sm text-stone-500">
+                  <%= isRepartidor ? 'No tienes acciones pendientes para esta entrega.' : 'No hay transiciones disponibles para tu rol en este estado.' %>
+                </p>
+              <% } else { %>
+                <div class="mt-4 space-y-3">
+                  <% actions.forEach((action) => { %>
+                    <% if (action.blockedReason) { %>
+                      <div>
+                        <button type="button" disabled class="w-full cursor-not-allowed rounded-lg bg-stone-200 px-4 py-2 text-sm font-semibold text-stone-500"><%= action.label %></button>
+                        <p class="mt-1 text-xs text-amber-800"><%= action.blockedReason %></p>
+                      </div>
+                    <% } else { %>
+                      <form action="/admin/pedidos/<%= encodeURIComponent(order.folio) %>/estado" method="post" data-auth-form <%= action.targetStatus === 'entregado' ? 'data-confirm="¿Confirmas que el pedido fue entregado?"' : '' %>>
+                        <input type="hidden" name="estado" value="<%= action.targetStatus %>">
+                        <button type="submit" data-submit-button class="w-full rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700 disabled:cursor-wait">
+                          <span data-submit-label><%= action.label %></span>
+                          <span data-submit-loading class="hidden">Guardando…</span>
+                        </button>
+                      </form>
+                    <% } %>
+                  <% }) %>
+                </div>
+              <% } %>
+              <% if (order.acceptedAt) { %><p class="mt-4 text-xs text-stone-500">Aceptado: <%= formatDateTime(order.acceptedAt) %></p><% } %>
+              <% if (order.deliveredAt) { %><p class="text-xs text-stone-500">Entregado: <%= formatDateTime(order.deliveredAt) %></p><% } %>
+            </section>
+
+            <section class="rounded-xl border border-yellow-200 bg-white p-5">
+              <h2 class="text-lg font-semibold text-amber-900">Pago</h2>
+              <% if (!order.payment) { %>
+                <p class="mt-3 text-sm text-stone-500">El pedido no tiene un pago registrado.</p>
+              <% } else { %>
+                <dl class="mt-4 space-y-2 text-sm">
+                  <div class="flex justify-between gap-3"><dt class="text-stone-600">Método</dt><dd class="text-right font-medium"><%= order.payment.methodLabel %></dd></div>
+                  <div class="flex items-center justify-between gap-3">
+                    <dt class="text-stone-600">Estado</dt>
+                    <dd><span class="rounded-full px-3 py-1 text-xs font-semibold <%= paymentClasses[order.payment.status] || 'bg-stone-100 text-stone-700' %>"><%= order.payment.statusLabel %></span></dd>
+                  </div>
+                  <div class="flex justify-between gap-3"><dt class="text-stone-600">Importe</dt><dd class="font-medium"><%= formatMoney(order.payment.amount) %></dd></div>
+                  <% if (order.payment.reference) { %>
+                    <div class="flex justify-between gap-3"><dt class="text-stone-600">Referencia</dt><dd class="break-all text-right"><%= order.payment.reference %></dd></div>
+                  <% } %>
+                  <% if (order.payment.validatedAt) { %>
+                    <div class="flex justify-between gap-3"><dt class="text-stone-600">Revisado</dt><dd class="text-right"><%= formatDateTime(order.payment.validatedAt) %><% if (order.payment.validatedByName) { %> · <%= order.payment.validatedByName %><% } %></dd></div>
+                  <% } %>
+                </dl>
+
+                <% if (canValidatePayment || canRejectPayment) { %>
+                  <div class="mt-4 space-y-2 border-t border-yellow-100 pt-4">
+                    <% if (canValidatePayment) { %>
+                      <form action="/admin/pedidos/<%= encodeURIComponent(order.folio) %>/pago/validar" method="post" data-auth-form>
+                        <button type="submit" data-submit-button class="w-full rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:cursor-wait">
+                          <span data-submit-label>Validar pago</span>
+                          <span data-submit-loading class="hidden">Guardando…</span>
+                        </button>
+                      </form>
+                    <% } %>
+                    <% if (canRejectPayment) { %>
+                      <form action="/admin/pedidos/<%= encodeURIComponent(order.folio) %>/pago/rechazar" method="post" data-auth-form data-confirm="¿Seguro que quieres rechazar el pago? El pedido no podrá avanzar.">
+                        <button type="submit" data-submit-button class="w-full rounded-lg border border-red-300 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:cursor-wait">
+                          <span data-submit-label>Rechazar pago</span>
+                          <span data-submit-loading class="hidden">Guardando…</span>
+                        </button>
+                      </form>
+                    <% } %>
+                  </div>
+                <% } %>
+              <% } %>
+            </section>
+
+            <% if (order.deliveryType === 'domicilio') { %>
+              <section class="rounded-xl border border-yellow-200 bg-white p-5">
+                <h2 class="text-lg font-semibold text-amber-900">Reparto</h2>
+                <% if (order.delivery && order.delivery.courierId) { %>
+                  <dl class="mt-4 space-y-2 text-sm">
+                    <div class="flex justify-between gap-3"><dt class="text-stone-600">Repartidor</dt><dd class="text-right font-medium"><%= order.delivery.courierName %></dd></div>
+                    <div class="flex justify-between gap-3"><dt class="text-stone-600">Estado de entrega</dt><dd class="text-right"><%= order.delivery.statusLabel %></dd></div>
+                    <% if (order.delivery.assignedAt) { %><div class="flex justify-between gap-3"><dt class="text-stone-600">Asignado</dt><dd class="text-right"><%= formatDateTime(order.delivery.assignedAt) %></dd></div><% } %>
+                  </dl>
+                <% } else { %>
+                  <p class="mt-3 text-sm text-stone-500">Este pedido aún no tiene repartidor asignado.</p>
+                <% } %>
+
+                <% if (canAssignCourier) { %>
+                  <% if (couriers.length === 0) { %>
+                    <p class="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">No hay repartidores activos disponibles.</p>
+                  <% } else { %>
+                    <form action="/admin/pedidos/<%= encodeURIComponent(order.folio) %>/repartidor" method="post" class="mt-4 space-y-2 border-t border-yellow-100 pt-4" data-auth-form>
+                      <label for="repartidorId" class="block text-xs font-semibold uppercase tracking-wide text-stone-500"><%= order.delivery && order.delivery.courierId ? 'Reasignar repartidor' : 'Asignar repartidor' %></label>
+                      <select id="repartidorId" name="repartidorId" required class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+                        <option value="">Selecciona un repartidor</option>
+                        <% couriers.forEach((courier) => { %>
+                          <option value="<%= courier.id %>" <%= order.delivery && order.delivery.courierId === courier.id ? 'selected' : '' %>><%= courier.fullName %></option>
+                        <% }) %>
+                      </select>
+                      <button type="submit" data-submit-button class="w-full rounded-lg bg-stone-800 px-4 py-2 text-sm font-semibold text-white hover:bg-stone-700 disabled:cursor-wait">
+                        <span data-submit-label>Guardar asignación</span>
+                        <span data-submit-loading class="hidden">Guardando…</span>
+                      </button>
+                    </form>
+                  <% } %>
+                <% } %>
+              </section>
+            <% } %>
+          </div>
+        </div>
+      </main>
+      <footer class="border-t border-yellow-200 p-5 text-center text-xs text-stone-500">
+        Panel de operación · Pedido <%= order.folio %> · Dulces Delicias
+      </footer>
+    </div>
+  </div>
+  <script src="/js/auth.js"></script>
+  <script src="/js/confirm.js"></script>
+</body>
+</html>

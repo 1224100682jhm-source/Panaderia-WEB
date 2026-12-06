@@ -1,0 +1,157 @@
+<% const statusClasses = {
+  recibido: 'bg-amber-100 text-amber-800',
+  en_preparacion: 'bg-indigo-100 text-indigo-800',
+  listo_despacho: 'bg-sky-100 text-sky-800',
+  listo_recoger: 'bg-sky-100 text-sky-800',
+  en_camino: 'bg-purple-100 text-purple-800',
+  entregado: 'bg-emerald-100 text-emerald-800'
+}; %>
+<% const paymentClasses = {
+  pending: 'bg-amber-100 text-amber-800',
+  validated: 'bg-emerald-100 text-emerald-800',
+  rejected: 'bg-red-100 text-red-800'
+}; %>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pedidos | Dulces Delicias</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-yellow-50 text-stone-800">
+  <div class="min-h-screen lg:flex">
+    <%- include('../partials/staff-sidebar') %>
+
+    <div class="min-w-0 flex-1 lg:ml-64">
+      <main class="mx-auto max-w-6xl space-y-6 p-4 py-8">
+        <div>
+          <h1 class="text-3xl font-semibold text-amber-900">Pedidos</h1>
+          <p class="mt-1 text-sm text-stone-500">
+            <%= isRepartidor ? 'Consulta y actualiza únicamente las entregas que tienes asignadas.' : 'Consulta los pedidos que requieren atención y avanza su preparación, pago y entrega.' %>
+          </p>
+        </div>
+
+        <%- include('../partials/flash') %>
+
+        <nav class="flex flex-wrap gap-2" aria-label="Estados de pedidos">
+          <% tabs.forEach((tab) => { %>
+            <a href="<%= tab.url %>" class="rounded-lg border px-4 py-2 text-sm font-semibold <%= tab.active ? 'border-amber-400 bg-amber-100 text-amber-900' : 'border-yellow-300 text-amber-900 hover:bg-yellow-100' %>" <%= tab.active ? 'aria-current="page"' : '' %>>
+              <%= tab.label %>
+              <span class="ml-1 rounded-full bg-white/70 px-2 py-0.5 text-xs"><%= tab.count %></span>
+            </a>
+          <% }) %>
+        </nav>
+
+        <section class="rounded-xl border border-yellow-200 bg-white p-4">
+          <form method="get" action="/admin/pedidos" class="grid gap-3 md:grid-cols-[minmax(0,1fr)_14rem_auto]">
+            <% if (filters.status) { %>
+              <input type="hidden" name="estado" value="<%= filters.status %>">
+            <% } %>
+            <div>
+              <label for="q" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-stone-500">Buscar</label>
+              <input id="q" name="q" type="search" value="<%= filters.search %>" placeholder="Folio, cliente, correo o teléfono" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+            </div>
+            <div>
+              <label for="entrega" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-stone-500">Tipo de entrega</label>
+              <select id="entrega" name="entrega" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+                <option value="">Todas</option>
+                <option value="domicilio" <%= filters.deliveryType === 'domicilio' ? 'selected' : '' %>>A domicilio</option>
+                <option value="recogida" <%= filters.deliveryType === 'recogida' ? 'selected' : '' %>>Recoger en sucursal</option>
+              </select>
+            </div>
+            <div class="flex items-end gap-2">
+              <button type="submit" class="rounded-lg bg-stone-800 px-4 py-2 text-sm font-semibold text-white hover:bg-stone-700">Buscar</button>
+              <% if (hasFilters) { %>
+                <a href="/admin/pedidos" class="rounded-lg border border-yellow-300 px-4 py-2 text-sm font-semibold text-amber-900 hover:bg-yellow-50">Limpiar</a>
+              <% } %>
+            </div>
+          </form>
+        </section>
+
+        <section class="overflow-x-auto rounded-xl border border-yellow-200 bg-white">
+          <% if (orders.length === 0) { %>
+            <div class="p-8 text-center">
+              <p class="font-semibold text-stone-700"><%= hasFilters ? 'No se encontraron pedidos con esos filtros.' : 'No hay pedidos que requieran atención.' %></p>
+              <p class="mt-1 text-sm text-stone-500"><%= hasFilters ? 'Prueba con otra búsqueda o limpia los filtros.' : 'Los pedidos nuevos aparecerán aquí en cuanto se registren.' %></p>
+              <% if (hasFilters) { %>
+                <a href="/admin/pedidos" class="mt-4 inline-block rounded-lg border border-yellow-300 px-4 py-2 text-sm font-semibold text-amber-900 hover:bg-yellow-50">Limpiar filtros</a>
+              <% } %>
+            </div>
+          <% } else { %>
+            <table class="w-full text-left text-sm">
+              <thead class="border-b border-yellow-200 text-stone-500">
+                <tr>
+                  <th class="p-4 font-medium">Folio</th>
+                  <th class="p-4 font-medium">Cliente</th>
+                  <th class="p-4 font-medium">Entrega</th>
+                  <th class="p-4 font-medium">Pago</th>
+                  <th class="p-4 font-medium">Total</th>
+                  <th class="p-4 font-medium">Estado</th>
+                  <th class="p-4 font-medium">Atención</th>
+                  <th class="p-4 font-medium">Acciones</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-yellow-100">
+                <% orders.forEach((order) => { %>
+                  <tr class="hover:bg-yellow-50">
+                    <td class="p-4">
+                      <div class="font-semibold text-amber-900"><%= order.folio %></div>
+                      <div class="text-xs text-stone-400"><%= formatDateTime(order.createdAt) %></div>
+                    </td>
+                    <td class="p-4">
+                      <div class="font-medium"><%= order.customerName %></div>
+                      <div class="text-xs text-stone-500"><%= order.itemCount %> <%= order.itemCount === 1 ? 'producto' : 'productos' %></div>
+                    </td>
+                    <td class="p-4">
+                      <div><%= order.deliveryTypeLabel %></div>
+                      <% if (order.deliveryType === 'domicilio') { %>
+                        <div class="text-xs text-stone-500"><%= order.courierName ? `Repartidor: ${order.courierName}` : 'Sin repartidor asignado' %></div>
+                      <% } else if (order.branchName) { %>
+                        <div class="text-xs text-stone-500"><%= order.branchName %></div>
+                      <% } %>
+                    </td>
+                    <td class="p-4">
+                      <span class="rounded-full px-3 py-1 text-xs font-semibold <%= paymentClasses[order.paymentStatus] || 'bg-stone-100 text-stone-700' %>"><%= order.paymentStatusLabel %></span>
+                      <div class="mt-1 text-xs text-stone-500"><%= order.paymentMethodLabel %></div>
+                    </td>
+                    <td class="p-4 font-semibold"><%= formatMoney(order.total) %></td>
+                    <td class="p-4">
+                      <span class="rounded-full px-3 py-1 text-xs font-semibold <%= statusClasses[order.status] || 'bg-stone-100 text-stone-700' %>"><%= order.statusLabel %></span>
+                    </td>
+                    <td class="p-4 text-xs font-semibold text-amber-800"><%= order.attentionLabel %></td>
+                    <td class="p-4">
+                      <a href="/admin/pedidos/<%= encodeURIComponent(order.folio) %>" class="inline-block rounded-lg bg-amber-600 px-3 py-2 text-sm font-semibold text-white hover:bg-amber-700">Ver detalle</a>
+                    </td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          <% } %>
+        </section>
+
+        <% if (total > 0) { %>
+          <div class="flex flex-wrap items-center justify-between gap-3 text-sm text-stone-600">
+            <p>Mostrando <%= from %>–<%= to %> de <%= total %> pedidos.</p>
+            <% if (totalPages > 1) { %>
+              <div class="flex items-center gap-2">
+                <% if (prevUrl) { %>
+                  <a href="<%= prevUrl %>" class="rounded-lg border border-yellow-300 px-3 py-2 font-semibold text-amber-900 hover:bg-yellow-50">Anterior</a>
+                <% } %>
+                <span class="px-2">Página <%= page %> de <%= totalPages %></span>
+                <% if (nextUrl) { %>
+                  <a href="<%= nextUrl %>" class="rounded-lg border border-yellow-300 px-3 py-2 font-semibold text-amber-900 hover:bg-yellow-50">Siguiente</a>
+                <% } %>
+              </div>
+            <% } %>
+          </div>
+        <% } %>
+      </main>
+      <footer class="border-t border-yellow-200 p-5 text-center text-xs text-stone-500">
+        Panel de operación · Pedidos · Dulces Delicias
+      </footer>
+    </div>
+  </div>
+  <script src="/js/confirm.js"></script>
+</body>
+</html>

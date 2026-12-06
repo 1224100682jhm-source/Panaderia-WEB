@@ -12,7 +12,11 @@ carrito de sesión en `/catalogo`, `/categorias`, `/promociones`, `/producto/:id
 y `/carrito`. La sesión 05 agregó el checkout para invitados y clientes, la
 creación transaccional del pedido, la confirmación y el ticket imprimible en
 `/checkout/acceso`, `/checkout/contacto`, `/checkout/pago`,
-`/checkout/confirmacion/:folio` y `/ticket/:folio`.
+`/checkout/confirmacion/:folio` y `/ticket/:folio`. La sesión 06 agregó la
+operación interna de pedidos en `/admin/pedidos`: consulta de pedidos activos,
+validación manual de pagos, asignación de repartidor, transiciones de
+preparación/entrega, descuento transaccional de stock al aceptar e historial de
+cambios.
 
 ## Requisitos
 
@@ -182,6 +186,54 @@ Reglas aplicadas:
   comprobar el stock: las cantidades se ajustan o el producto se marca agotado.
 - Los productos inactivos o eliminados se retiran del carrito al consultarlo.
 - El checkout continúa pendiente para la sesión 05.
+
+Pruebas de esta etapa:
+
+```powershell
+docker compose build backend
+docker compose run --rm backend npm test
+```
+
+## Operación de pedidos
+
+La sesión 06 incorporó el panel interno para que el personal consulte los pedidos
+que requieren atención y avance su preparación y entrega. Las pantallas EJS usan
+`/admin/pedidos` y respetan los permisos del rol en el backend.
+
+| Método | Ruta | Acceso | Resultado |
+|---|---|---|---|
+| GET | `/admin/pedidos` | Personal | Pedidos activos, búsqueda, tipo de entrega, pestañas por estado y paginación |
+| GET | `/admin/pedidos/:folio` | Personal | Detalle del pedido, pago, reparto, acciones e historial |
+| POST | `/admin/pedidos/:folio/estado` | Personal | Transición de estado permitida para el rol |
+| POST | `/admin/pedidos/:folio/pago/validar` | Empleado / administrador | Validación manual del pago |
+| POST | `/admin/pedidos/:folio/pago/rechazar` | Empleado / administrador | Rechazo manual del pago |
+| POST | `/admin/pedidos/:folio/repartidor` | Empleado / administrador | Asignación o reasignación de repartidor |
+
+Flujo de estados:
+
+- `Recibido` → `En preparación`.
+- Domicilio: `En preparación` → `Listo para despacho` → `En camino` → `Entregado`.
+- Recogida: `En preparación` → `Listo para recoger` → `Entregado`.
+
+Reglas aplicadas:
+
+- Cocina puede aceptar y avanzar la preparación; no valida pagos, no asigna
+  repartidores y no entrega pedidos.
+- Empleado y administrador gestionan las transiciones, validan o rechazan pagos
+  y asignan repartidores.
+- Repartidor solo consulta y actualiza las entregas asignadas a su cuenta. No
+  puede aceptar pedidos ni reasignarse entregas.
+- La transferencia debe estar validada antes de iniciar la preparación. La
+  terminal física puede quedar pendiente al aceptar, pero cualquier pedido exige
+  pago validado antes de marcarse `Entregado`.
+- Al aceptar el pedido se bloquean las filas de producto y se descuenta el stock
+  vendible en la misma transacción. Si no alcanza, la transición se revierte.
+- Cada transición, validación/rechazo de pago y asignación de repartidor queda en
+  `order_status_history` con el usuario que la realizó.
+- No hay cancelaciones ni reembolsos. Un pago rechazado bloquea el avance del
+  pedido y queda registrado para revisión.
+- Un repartidor debe estar asignado antes de marcar un pedido a domicilio como
+  `En camino`.
 
 Pruebas de esta etapa:
 

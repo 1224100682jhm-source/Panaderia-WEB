@@ -165,6 +165,34 @@ async function countActiveAdmins() {
   return rows[0].total;
 }
 
+async function listActiveCouriers() {
+  const { rows } = await query(
+    `SELECT u.id, u.full_name, u.email
+       FROM users u
+       JOIN roles r ON r.id = u.role_id
+      WHERE r.slug = 'repartidor'
+        AND u.is_active = true
+      ORDER BY u.full_name ASC`,
+  );
+
+  return rows;
+}
+
+async function findActiveCourierById(id) {
+  const { rows } = await query(
+    `SELECT u.id, u.full_name, u.email
+       FROM users u
+       JOIN roles r ON r.id = u.role_id
+      WHERE u.id = $1
+        AND r.slug = 'repartidor'
+        AND u.is_active = true
+      LIMIT 1`,
+    [id],
+  );
+
+  return rows[0] || null;
+}
+
 module.exports = {
   findByEmail,
   findByIdWithRole,
@@ -174,4 +202,6 @@ module.exports = {
   update,
   setActive,
   countActiveAdmins,
+  listActiveCouriers,
+  findActiveCourierById,
 };

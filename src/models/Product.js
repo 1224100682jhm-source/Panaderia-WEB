@@ -106,8 +106,42 @@ async function findByIds(
   return rows;
 }
 
+// Bloquea las filas de producto para descontar existencias de una sola vez.
+// Debe usarse dentro de una transacción que también acepte el pedido.
+async function lockStock(client, ids) {
+  if (!Array.isArray(ids) || ids.length === 0) {
+    return [];
+  }
+
+  const { rows } = await client.query(
+    `SELECT id, name, stock, is_active
+       FROM products
+      WHERE id = ANY($1::bigint[])
+      ORDER BY id ASC
+      FOR UPDATE`,
+    [ids],
+  );
+
+  return rows;
+}
+
+async function decrementStock(client, id, quantity) {
+  const { rows } = await client.query(
+    `UPDATE products
+        SET stock = stock - $2::int
+      WHERE id = $1
+        AND stock >= $2::int
+      RETURNING id, stock`,
+    [id, quantity],
+  );
+
+  return rows[0] || null;
+}
+
 module.exports = {
   list,
   findById,
   findByIds,
+  lockStock,
+  decrementStock,
 };
