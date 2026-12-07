@@ -65,6 +65,7 @@
         <div class="mt-6">
           <% if (product.available) { %>
             <form action="/carrito/items" method="post" class="flex flex-wrap gap-3">
+              <%- include('../partials/csrf.ejs') %>
               <input type="hidden" name="productId" value="<%= product.id %>">
               <input type="hidden" name="returnTo" value="<%= currentUrl %>">
               <label for="quantity" class="sr-only">Cantidad</label>

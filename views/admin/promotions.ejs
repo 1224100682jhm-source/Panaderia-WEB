@@ -102,6 +102,7 @@
                       <div class="flex flex-wrap items-center gap-2">
                         <a href="/admin/promociones?editar=<%= promotion.id %>#formulario" class="rounded-lg bg-indigo-700 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-800">Editar</a>
                         <form action="/admin/promociones/<%= promotion.id %>/estado" method="post" data-confirm="¿Seguro que quieres <%= promotion.isActive ? 'pausar' : 'activar' %> la promoción <%= promotion.name %>?">
+                          <%- include('../partials/csrf.ejs') %>
                           <input type="hidden" name="redirectTo" value="<%= currentUrl %>">
                           <button type="submit" class="rounded-lg px-3 py-2 text-sm font-semibold text-white <%= promotion.isActive ? 'bg-amber-600 hover:bg-amber-700' : 'bg-emerald-600 hover:bg-emerald-700' %>"><%= promotion.isActive ? 'Pausar' : 'Activar' %></button>
                         </form>
@@ -129,6 +130,7 @@
             <% } %>
 
             <form action="<%= form.mode === 'edit' ? `/admin/promociones/${form.editingPromotion.id}` : '/admin/promociones' %>" method="post" class="space-y-4">
+              <%- include('../partials/csrf.ejs') %>
               <div class="grid gap-4 sm:grid-cols-2">
                 <div class="sm:col-span-2">
                   <label for="promotion-name" class="mb-1 block text-sm font-medium text-stone-700">Nombre</label>

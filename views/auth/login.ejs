@@ -20,6 +20,7 @@
       <% } %>
 
       <form action="/iniciar-sesion" method="post" class="space-y-4" data-auth-form>
+        <%- include('../partials/csrf.ejs') %>
         <input type="hidden" name="returnTo" value="<%= returnTo %>">
 
         <div>

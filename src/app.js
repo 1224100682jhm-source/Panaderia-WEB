@@ -8,6 +8,7 @@ const routes = require('./routes');
 const flash = require('./middlewares/flash');
 const saveSessionBeforeRedirect = require('./middlewares/sessionPersistence');
 const originCheck = require('./middlewares/origin');
+const { csrfProtection } = require('./middlewares/csrf');
 const { loadUser } = require('./middlewares/auth');
 const { notFound, errorHandler } = require('./middlewares/errors');
 const { formatMoney, formatPercent } = require('./utils/money');
@@ -54,6 +55,7 @@ app.use((req, res, next) => {
   res.locals.can = () => false;
   res.locals.currentPath = req.path;
   res.locals.currentUrl = req.originalUrl;
+  res.locals.csrfToken = '';
   res.locals.flash = [];
   res.locals.cartCount = cartCount;
   res.locals.formatMoney = formatMoney;
@@ -65,7 +67,10 @@ app.use((req, res, next) => {
 
 app.use(flash);
 app.use(loadUser);
+// El origen se valida antes de aceptar una petición mutable. Después, toda
+// operación no segura exige el token CSRF ligado a la sesión.
 app.use(originCheck);
+app.use(csrfProtection);
 
 app.use(routes);
 

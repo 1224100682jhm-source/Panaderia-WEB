@@ -68,6 +68,7 @@
             <div class="flex flex-wrap items-center gap-3">
               <% if (line.available) { %>
                 <form action="/carrito/items/<%= line.product.id %>" method="post" class="flex items-center gap-2">
+                  <%- include('../partials/csrf.ejs') %>
                   <label for="quantity-<%= line.product.id %>" class="sr-only">Cantidad de <%= line.product.name %></label>
                   <input
                     id="quantity-<%= line.product.id %>"
@@ -88,6 +89,7 @@
               <% } %>
 
               <form action="/carrito/items/<%= line.product.id %>/eliminar" method="post" data-confirm="¿Quitar “<%= line.product.name %>” del carrito?">
+                <%- include('../partials/csrf.ejs') %>
                 <button type="submit" class="text-sm font-semibold text-red-600 hover:underline">Quitar</button>
               </form>
             </div>

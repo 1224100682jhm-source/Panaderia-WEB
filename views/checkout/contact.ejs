@@ -12,6 +12,7 @@
 
   <main class="mx-auto grid w-full max-w-6xl flex-1 gap-6 px-4 py-8 lg:grid-cols-3">
     <form action="/checkout/contacto" method="post" class="space-y-6 lg:col-span-2" data-checkout-form>
+      <%- include('../partials/csrf.ejs') %>
       <%- include('../partials/flash') %>
 
       <% if (errors && Object.keys(errors).length) { %>

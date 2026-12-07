@@ -90,6 +90,7 @@
                       <div class="flex flex-wrap items-center gap-2">
                         <a href="/admin/categorias?editar=<%= category.id %>#formulario" class="rounded-lg bg-indigo-700 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-800">Editar</a>
                         <form action="/admin/categorias/<%= category.id %>/estado" method="post" data-confirm="¿Seguro que quieres <%= category.isActive ? 'desactivar' : 'activar' %> la categoría <%= category.name %>?">
+                          <%- include('../partials/csrf.ejs') %>
                           <input type="hidden" name="redirectTo" value="<%= currentUrl %>">
                           <button type="submit" class="rounded-lg px-3 py-2 text-sm font-semibold text-white <%= category.isActive ? 'bg-red-600 hover:bg-red-700' : 'bg-emerald-600 hover:bg-emerald-700' %>"><%= category.isActive ? 'Desactivar' : 'Activar' %></button>
                         </form>
@@ -117,6 +118,7 @@
             <% } %>
 
             <form action="<%= form.mode === 'edit' ? `/admin/categorias/${form.editingCategory.id}` : '/admin/categorias' %>" method="post" class="space-y-4">
+              <%- include('../partials/csrf.ejs') %>
               <div class="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label for="category-name" class="mb-1 block text-sm font-medium text-stone-700">Nombre</label>

@@ -37,6 +37,7 @@
   <div class="p-5 pt-0">
     <% if (product.available) { %>
       <form action="/carrito/items" method="post" class="space-y-2">
+        <%- include('./csrf.ejs') %>
         <input type="hidden" name="productId" value="<%= product.id %>">
         <input type="hidden" name="quantity" value="1">
         <input type="hidden" name="returnTo" value="<%= currentUrl %>">

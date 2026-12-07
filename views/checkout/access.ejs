@@ -40,6 +40,7 @@
           token para consultar tu ticket sin crear una cuenta.
         </p>
         <form action="/checkout/acceso/invitado" method="post" class="mt-4">
+          <%- include('../partials/csrf.ejs') %>
           <button type="submit" class="rounded-lg bg-[#D97706] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#B45309]">
             Continuar como invitado
           </button>

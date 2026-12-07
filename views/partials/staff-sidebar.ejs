@@ -29,6 +29,7 @@
     <p class="px-3 text-xs text-stone-500">Sesión: <b><%= currentUser.fullName %></b></p>
     <p class="mb-3 truncate px-3 text-xs text-stone-500">Rol: <b><%= currentUser.roleName %></b></p>
     <form action="/cerrar-sesion" method="post">
+      <%- include('./csrf.ejs') %>
       <button type="submit" class="w-full rounded-lg bg-stone-800 px-4 py-2 text-sm text-white hover:bg-stone-700">Cerrar sesión</button>
     </form>
   </div>
@@ -54,6 +55,7 @@
         <% } %>
         <p class="mt-2 truncate px-3 text-xs text-stone-500"><%= currentUser.fullName %> · <%= currentUser.roleName %></p>
         <form action="/cerrar-sesion" method="post" class="mt-2">
+          <%- include('./csrf.ejs') %>
           <button type="submit" class="w-full rounded-lg bg-stone-800 px-4 py-2 text-sm text-white hover:bg-stone-700">Cerrar sesión</button>
         </form>
       </nav>

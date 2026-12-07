@@ -74,14 +74,37 @@ class HttpClient {
     return this.request(path);
   }
 
-  post(path, data, headers = {}) {
+  async csrfToken() {
+    // Las pruebas obtienen el token de una página real, igual que el navegador.
+    const loginPage = await this.get('/iniciar-sesion');
+
+    if (loginPage.status === 200) {
+      const match = /name="_csrf" value="([^"]+)"/.exec(
+        await loginPage.text(),
+      );
+
+      if (match) {
+        return match[1];
+      }
+    }
+
+    const home = await this.get('/');
+    const match = /name="_csrf" value="([^"]+)"/.exec(await home.text());
+    assert.ok(match, 'La página debe incluir un token CSRF.');
+    return match[1];
+  }
+
+  async post(path, data = {}, headers = {}) {
+    const token = await this.csrfToken();
+
     return this.request(path, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded',
+        'X-CSRF-Token': token,
         ...headers,
       },
-      body: new URLSearchParams(data).toString(),
+      body: new URLSearchParams(data || {}).toString(),
     });
   }
 }

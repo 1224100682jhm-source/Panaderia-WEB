@@ -151,6 +151,7 @@
                       </div>
                     <% } else { %>
                       <form action="/admin/pedidos/<%= encodeURIComponent(order.folio) %>/estado" method="post" data-auth-form <%= action.targetStatus === 'entregado' ? 'data-confirm="¿Confirmas que el pedido fue entregado?"' : '' %>>
+                        <%- include('../partials/csrf.ejs') %>
                         <input type="hidden" name="estado" value="<%= action.targetStatus %>">
                         <button type="submit" data-submit-button class="w-full rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700 disabled:cursor-wait">
                           <span data-submit-label><%= action.label %></span>
@@ -189,6 +190,7 @@
                   <div class="mt-4 space-y-2 border-t border-yellow-100 pt-4">
                     <% if (canValidatePayment) { %>
                       <form action="/admin/pedidos/<%= encodeURIComponent(order.folio) %>/pago/validar" method="post" data-auth-form>
+                        <%- include('../partials/csrf.ejs') %>
                         <button type="submit" data-submit-button class="w-full rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:cursor-wait">
                           <span data-submit-label>Validar pago</span>
                           <span data-submit-loading class="hidden">Guardando…</span>
@@ -197,6 +199,7 @@
                     <% } %>
                     <% if (canRejectPayment) { %>
                       <form action="/admin/pedidos/<%= encodeURIComponent(order.folio) %>/pago/rechazar" method="post" data-auth-form data-confirm="¿Seguro que quieres rechazar el pago? El pedido no podrá avanzar.">
+                        <%- include('../partials/csrf.ejs') %>
                         <button type="submit" data-submit-button class="w-full rounded-lg border border-red-300 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:cursor-wait">
                           <span data-submit-label>Rechazar pago</span>
                           <span data-submit-loading class="hidden">Guardando…</span>
@@ -226,6 +229,7 @@
                     <p class="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">No hay repartidores activos disponibles.</p>
                   <% } else { %>
                     <form action="/admin/pedidos/<%= encodeURIComponent(order.folio) %>/repartidor" method="post" class="mt-4 space-y-2 border-t border-yellow-100 pt-4" data-auth-form>
+                      <%- include('../partials/csrf.ejs') %>
                       <label for="repartidorId" class="block text-xs font-semibold uppercase tracking-wide text-stone-500"><%= order.delivery && order.delivery.courierId ? 'Reasignar repartidor' : 'Asignar repartidor' %></label>
                       <select id="repartidorId" name="repartidorId" required class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
                         <option value="">Selecciona un repartidor</option>

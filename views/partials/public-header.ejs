@@ -26,6 +26,7 @@
           <a href="/mi-perfil" class="text-sm text-[#B45309] hover:underline">Mi perfil</a>
         <% } %>
         <form action="/cerrar-sesion" method="post" class="inline">
+          <%- include('./csrf.ejs') %>
           <button type="submit" class="rounded-lg border border-[#D97706] px-3 py-2 text-sm font-semibold text-[#D97706] hover:bg-[#FEF3C7]">Cerrar sesión</button>
         </form>
       <% } else { %>

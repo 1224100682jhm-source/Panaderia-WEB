@@ -159,6 +159,7 @@
                         <a href="/admin/inventario?movimiento=<%= ingredient.id %>#movimiento" class="rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-700">Movimiento</a>
                         <a href="/admin/inventario?editar=<%= ingredient.id %>#formulario" class="rounded-lg bg-indigo-700 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-800">Editar</a>
                         <form action="/admin/inventario/<%= ingredient.id %>/estado" method="post" data-confirm="¿Seguro que quieres <%= ingredient.isActive ? 'desactivar' : 'activar' %> <%= ingredient.name %>?">
+                          <%- include('../partials/csrf.ejs') %>
                           <input type="hidden" name="redirectTo" value="<%= currentUrl %>">
                           <button type="submit" class="rounded-lg px-3 py-2 text-sm font-semibold text-white <%= ingredient.isActive ? 'bg-red-600 hover:bg-red-700' : 'bg-emerald-600 hover:bg-emerald-700' %>"><%= ingredient.isActive ? 'Desactivar' : 'Activar' %></button>
                         </form>
@@ -203,6 +204,7 @@
             <% } %>
 
             <form action="<%= ingredientForm.mode === 'edit' ? `/admin/inventario/${ingredientForm.editingIngredient.id}` : '/admin/inventario' %>" method="post" class="space-y-4">
+              <%- include('../partials/csrf.ejs') %>
               <div class="grid gap-4 sm:grid-cols-2">
                 <div class="sm:col-span-2">
                   <label for="ingredient-name" class="mb-1 block text-sm font-medium text-stone-700">Nombre</label>
@@ -258,6 +260,7 @@
               <p class="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">No hay materias primas activas. Crea o activa una para registrar movimientos.</p>
             <% } else { %>
               <form action="/admin/inventario/movimientos" method="post" class="space-y-4">
+                <%- include('../partials/csrf.ejs') %>
                 <div class="grid gap-4 sm:grid-cols-2">
                   <div class="sm:col-span-2">
                     <label for="movement-ingredient" class="mb-1 block text-sm font-medium text-stone-700">Materia prima</label>

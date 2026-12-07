@@ -103,6 +103,7 @@
                           <span class="rounded-lg bg-stone-100 px-3 py-2 text-sm text-stone-500">Tu cuenta</span>
                         <% } else { %>
                           <form action="/admin/personal/<%= user.id %>/estado" method="post" data-confirm="¿Seguro que quieres <%= user.isActive ? 'desactivar' : 'activar' %> la cuenta de <%= user.fullName %>?">
+                            <%- include('../partials/csrf.ejs') %>
                             <input type="hidden" name="redirectTo" value="<%= currentUrl %>">
                             <button type="submit" class="rounded-lg px-3 py-2 text-sm font-semibold text-white <%= user.isActive ? 'bg-red-600 hover:bg-red-700' : 'bg-emerald-600 hover:bg-emerald-700' %>"><%= user.isActive ? 'Desactivar' : 'Activar' %></button>
                           </form>
@@ -148,6 +149,7 @@
             <% } %>
 
             <form action="<%= form.mode === 'edit' ? `/admin/personal/${form.editingUser.id}` : '/admin/personal' %>" method="post" class="space-y-4" data-auth-form>
+              <%- include('../partials/csrf.ejs') %>
               <div class="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label for="staff-name" class="mb-1 block text-sm font-medium text-stone-700">Nombre completo</label>

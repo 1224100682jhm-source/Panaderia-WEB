@@ -395,6 +395,22 @@ docker compose run --rm backend npm test
   demo. Cámbialos por variables de entorno antes de cualquier uso real.
 - `.env` está ignorado por Git y no debe contener valores reales.
 
+## Origen, CSRF y páginas de prototipo
+
+- La aplicación que sirve Docker es la de Express/EJS y se abre siempre en
+  `http://localhost:8080`. Los archivos `*.html` de la raíz son prototipos
+  estáticos y no los publica Express ni Nginx; abrirlos directamente con
+  `file://` no inicia sesión, no crea cuentas ni usa el carrito real.
+- Nginx conserva el `Host` original (`$http_host`) y no reescribe `Origin`.
+  Las solicitudes de un origen externo se rechazan aunque incluyan un token.
+- Los navegadores envían `Origin: null` cuando la página se cargó desde
+  `file:`, `data:`, `blob:` o un contexto aislado. Esas solicitudes solo se
+  aceptan si traen un token CSRF válido de la misma sesión; `Origin: null` por
+  sí solo nunca se autoriza.
+- Todas las operaciones `POST` exigen el token CSRF de la sesión. Los
+  formularios EJS lo incluyen como `_csrf`; los clientes HTTP pueden enviarlo
+  en la cabecera `X-CSRF-Token`.
+
 ## Estructura
 
 ```text

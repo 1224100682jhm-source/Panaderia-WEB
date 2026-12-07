@@ -125,6 +125,7 @@
                       <div class="flex flex-wrap items-center gap-2">
                         <a href="/admin/productos?editar=<%= product.id %>#formulario" class="rounded-lg bg-indigo-700 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-800">Editar</a>
                         <form action="/admin/productos/<%= product.id %>/estado" method="post" data-confirm="¿Seguro que quieres <%= product.isActive ? 'desactivar' : 'activar' %> <%= product.name %>?">
+                          <%- include('../partials/csrf.ejs') %>
                           <input type="hidden" name="redirectTo" value="<%= currentUrl %>">
                           <button type="submit" class="rounded-lg px-3 py-2 text-sm font-semibold text-white <%= product.isActive ? 'bg-red-600 hover:bg-red-700' : 'bg-emerald-600 hover:bg-emerald-700' %>"><%= product.isActive ? 'Desactivar' : 'Activar' %></button>
                         </form>
@@ -169,6 +170,7 @@
             <% } %>
 
             <form action="<%= form.mode === 'edit' ? `/admin/productos/${form.editingProduct.id}` : '/admin/productos' %>" method="post" class="space-y-4">
+              <%- include('../partials/csrf.ejs') %>
               <div class="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label for="product-sku" class="mb-1 block text-sm font-medium text-stone-700">SKU</label>

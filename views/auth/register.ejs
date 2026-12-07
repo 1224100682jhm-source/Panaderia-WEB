@@ -21,6 +21,7 @@
       <% } %>
 
       <form action="/crear-cuenta" method="post" class="space-y-4" data-auth-form>
+        <%- include('../partials/csrf.ejs') %>
         <div>
           <label for="name" class="mb-1 block text-sm font-medium text-stone-700">Nombre completo</label>
           <input
