@@ -241,6 +241,53 @@ test('El dashboard solo lo consulta el administrador', async () => {
   assert.match(html, /Hora de mayor actividad/);
   assert.match(html, /href="\/admin\?periodo=semana"/);
   assert.ok(!html.includes('$12,480'), 'No debe mostrar cifras fijas de la maqueta.');
+
+  const sidebarPaths = [
+    '/admin',
+    '/admin/pedidos',
+    '/admin/productos',
+    '/admin/categorias',
+    '/admin/precios',
+    '/admin/promociones',
+    '/admin/inventario',
+    '/admin/personal',
+  ];
+
+  for (const path of sidebarPaths) {
+    assert.ok(
+      html.includes(`href="${path}"`),
+      `El menú lateral debe enlazar a ${path}.`,
+    );
+  }
+
+  assert.ok(html.includes('data-sidebar-toggle'));
+  assert.ok(html.includes('aria-controls="staff-mobile-menu"'));
+  assert.ok(!html.includes('data-user-menu-toggle'));
+  assert.ok(!html.includes('href="/mi-perfil"'));
+
+  for (const path of sidebarPaths) {
+    const page = await admin.get(path);
+    assert.equal(page.status, 200, `${path} debe responder 200.`);
+    const pageHtml = await page.text();
+
+    assert.match(
+      pageHtml,
+      new RegExp(`href="${path}"[^>]*aria-current="page"`),
+      `El menú lateral debe marcar ${path} como activo.`,
+    );
+    assert.ok(
+      !pageHtml.includes('class="site-header'),
+      `${path} no debe mostrar el encabezado público.`,
+    );
+    assert.ok(
+      !pageHtml.includes('data-user-menu-toggle'),
+      `${path} no debe mostrar el menú de perfil del cliente.`,
+    );
+    assert.ok(
+      !pageHtml.includes('href="/mi-perfil"'),
+      `${path} no debe enlazar al perfil del cliente.`,
+    );
+  }
 });
 
 test('ReportService calcula ventas, ingresos, unidades, productos y hora pico', async () => {

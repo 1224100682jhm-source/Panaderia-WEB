@@ -188,7 +188,10 @@ test('Cada rol inicia sesión, conserva la sesión y solo entra donde puede', as
 
   for (const account of accounts) {
     const { client, response } = await loginAs(account.email);
-    assert.equal(response.headers.get('location'), '/');
+    assert.equal(
+      response.headers.get('location'),
+      account.admin ? '/admin' : '/',
+    );
 
     const setCookie = response.headers.get('set-cookie') || '';
     assert.match(setCookie, /HttpOnly/);
@@ -238,6 +241,73 @@ test('Cada rol inicia sesión, conserva la sesión y solo entra donde puede', as
   }
 });
 
+test('El header público oculta Crear cuenta y agrupa la cuenta del cliente', async () => {
+  const anonymous = new HttpClient();
+  const headerFor = (html) => {
+    const match = /<header class="site-header[^"]*"[\s\S]*?<\/header>/.exec(html);
+    return match ? match[0] : '';
+  };
+
+  for (const path of [
+    '/',
+    '/catalogo',
+    '/categorias',
+    '/promociones',
+    '/carrito',
+    '/iniciar-sesion',
+    '/crear-cuenta',
+  ]) {
+    const response = await anonymous.get(path);
+    assert.equal(response.status, 200, `${path} debe responder 200.`);
+    const header = headerFor(await response.text());
+
+    assert.ok(header, `${path} debe incluir el header compartido.`);
+    assert.ok(!header.includes('href="/crear-cuenta"'));
+    assert.ok(header.includes('href="/iniciar-sesion"'));
+    assert.ok(header.includes('data-nav-toggle'));
+    assert.ok(header.includes('aria-controls="site-mobile-menu"'));
+    assert.ok(!header.includes('data-user-menu-toggle'));
+  }
+
+  const { client } = await loginAs('cliente@panaderia.local');
+  const clientHome = await client.get('/');
+  const clientHeader = headerFor(await clientHome.text());
+
+  const navScript = await anonymous.get('/js/navigation.js');
+  assert.equal(navScript.status, 200);
+  assert.match(await navScript.text(), /data-nav-toggle/);
+
+  assert.equal(
+    (clientHeader.match(/data-user-menu-toggle/g) || []).length,
+    1,
+    'El cliente debe tener un único botón de perfil.',
+  );
+  assert.ok(clientHeader.includes('aria-controls="user-menu"'));
+  assert.ok(clientHeader.includes('href="/mi-perfil"'));
+  assert.ok(clientHeader.includes('href="/mi-perfil#mis-pedidos"'));
+  assert.match(clientHeader, /Cerrar sesión/);
+  assert.ok(!clientHeader.includes('href="/crear-cuenta"'));
+
+  const profile = await client.get('/mi-perfil');
+  assert.equal(profile.status, 200);
+  const profileHtml = await profile.text();
+  assert.ok(profileHtml.includes('id="datos-cuenta"'));
+  assert.ok(profileHtml.includes('id="mis-pedidos"'));
+});
+
+test('El header no ofrece perfil de cliente al personal', async () => {
+  for (const email of ['admin@panaderia.local', 'empleado@panaderia.local']) {
+    const { client } = await loginAs(email);
+    const response = await client.get('/');
+    assert.equal(response.status, 200);
+    const html = await response.text();
+
+    assert.ok(!html.includes('data-user-menu-toggle'));
+    assert.ok(!html.includes('href="/mi-perfil"'));
+    assert.ok(!html.includes('href="/crear-cuenta"'));
+  }
+});
+
 test('Sin sesión, las rutas internas redirigen al acceso y respetan returnTo', async () => {
   const anonymous = new HttpClient();
   const protectedResponse = await anonymous.get('/admin/personal');
@@ -263,7 +333,7 @@ test('Sin sesión, las rutas internas redirigen al acceso y respetan returnTo', 
 
   const alreadyLoggedIn = await anonymous.get('/iniciar-sesion');
   assert.equal(alreadyLoggedIn.status, 302);
-  assert.equal(alreadyLoggedIn.headers.get('location'), '/');
+  assert.equal(alreadyLoggedIn.headers.get('location'), '/admin');
 
   const unsafeReturn = await anonymous.post('/iniciar-sesion', {
     email: 'admin@panaderia.local',
@@ -271,7 +341,7 @@ test('Sin sesión, las rutas internas redirigen al acceso y respetan returnTo', 
     returnTo: 'https://evil.example/robo',
   });
   assert.equal(unsafeReturn.status, 302);
-  assert.equal(unsafeReturn.headers.get('location'), '/');
+  assert.equal(unsafeReturn.headers.get('location'), '/admin');
 });
 
 test('Credenciales incorrectas y cuentas inexistentes usan un solo mensaje', async () => {
