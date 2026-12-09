@@ -491,6 +491,13 @@ test('Un invitado paga por transferencia y recibe folio, ticket y un pedido úni
   assert.ok(ticketHtml.includes('Pendiente de validación'));
   assert.ok(ticketHtml.includes('$15.00'));
   assert.ok(ticketHtml.includes('Imprimir ticket'));
+  assert.ok(ticketHtml.includes('<script src="/js/ticket.js" defer></script>'));
+  assert.ok(ticketHtml.includes('data-print-ticket'));
+  assert.ok(!ticketHtml.includes('onclick='));
+
+  const printScript = await stranger.get('/js/ticket.js');
+  assert.equal(printScript.status, 200);
+  assert.ok((await printScript.text()).includes('window.print()'));
 
   // Reenviar el mismo formulario no duplica el pedido.
   const duplicate = await client.post(

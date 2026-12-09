@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><%= title %> | Dulces Delicias</title>
+  <script src="/js/ticket.js" defer></script>
   <style>
     :root { color-scheme: light; }
     * { box-sizing: border-box; }
@@ -179,7 +180,7 @@
 
   <div class="actions">
     <a href="/checkout/confirmacion/<%= encodeURIComponent(order.folio) %><%= accessToken ? '?token=' + encodeURIComponent(accessToken) : '' %>">← Volver al pedido</a>
-    <button type="button" onclick="window.print()">Imprimir ticket</button>
+    <button type="button" data-print-ticket>Imprimir ticket</button>
   </div>
 </body>
 </html>
