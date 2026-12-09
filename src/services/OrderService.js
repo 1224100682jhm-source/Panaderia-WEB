@@ -102,6 +102,23 @@ function mapSummary(row) {
   };
 }
 
+function mapCustomerSummary(row) {
+  return {
+    folio: row.folio,
+    deliveryTypeLabel: deliveryTypeLabel(row.delivery_type),
+    statusLabel: STATUS_LABELS[row.status] || row.status,
+    paymentStatusLabel: row.payment_status
+      ? paymentStatusLabel(row.payment_status)
+      : 'Sin pago registrado',
+    paymentMethodLabel: row.payment_method
+      ? paymentMethodLabel(row.payment_method)
+      : '',
+    total: Number(row.total),
+    itemCount: Number(row.item_count || 0),
+    createdAt: row.created_at,
+  };
+}
+
 function mapDetail(data) {
   const { order, items, payment, delivery, history } = data;
   const isPickup = order.delivery_type === 'recogida';
@@ -321,6 +338,11 @@ async function listOrders({ viewer, filters, page, perPage = 15 }) {
     to: Math.min(safePage * perPage, total),
     counts,
   };
+}
+
+async function listCustomerOrders(userId) {
+  const rows = await Order.listForCustomer(userId);
+  return rows.map(mapCustomerSummary);
 }
 
 async function getDetail(folio, viewer) {
@@ -672,6 +694,7 @@ async function assignCourier({ folio, courierId, viewer }) {
 
 module.exports = {
   listOrders,
+  listCustomerOrders,
   getDetail,
   transition,
   validatePayment,

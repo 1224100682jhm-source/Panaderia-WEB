@@ -676,6 +676,14 @@ test('Un cliente registrado conserva su pedido y puede abrir el ticket sin token
   assert.equal(stored.rows[0].customer_email, email);
   assert.equal(stored.rows[0].status, 'pending');
 
+  const profile = await client.get('/mi-perfil');
+  assert.equal(profile.status, 200);
+  const profileHtml = await profile.text();
+  assert.ok(profileHtml.includes(confirmation.folio));
+  assert.ok(profileHtml.includes('Recibido'));
+  assert.ok(profileHtml.includes('Ver detalle'));
+  assert.ok(!profileHtml.includes('Aún no hay pedidos asociados'));
+
   const ticket = await client.get(
     `/ticket/${encodeURIComponent(confirmation.folio)}`,
   );
