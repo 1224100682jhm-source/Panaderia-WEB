@@ -1,41 +1,121 @@
 <header class="site-header sticky top-0 z-50 border-b border-yellow-200 bg-yellow-50">
-  <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 p-4">
-    <a href="/" class="text-2xl font-bold text-amber-800">🥐 Dulces Delicias</a>
+  <div class="mx-auto flex max-w-6xl items-center gap-2 px-3 py-3 sm:gap-3 sm:px-4">
+    <a
+      href="/"
+      class="shrink-0 rounded-lg text-xl font-bold text-amber-800 sm:text-2xl"
+      aria-label="Dulces Delicias, ir al inicio"
+    >
+      <span aria-hidden="true">🥐</span>
+      <span class="hidden sm:inline">Dulces Delicias</span>
+    </a>
 
-    <nav class="order-3 flex w-full flex-wrap items-center gap-4 text-sm font-medium lg:order-none lg:w-auto">
-      <a href="/" class="<%= currentPath === '/' ? 'border-b-2 border-amber-600 pb-1 font-bold text-amber-600' : 'text-stone-600 hover:text-amber-600' %>" <%= currentPath === '/' ? 'aria-current="page"' : '' %>>Inicio</a>
-      <a href="/catalogo" class="<%= currentPath === '/catalogo' ? 'border-b-2 border-amber-600 pb-1 font-bold text-amber-600' : 'text-stone-600 hover:text-amber-600' %>">Catálogo</a>
-      <a href="/categorias" class="<%= currentPath === '/categorias' ? 'border-b-2 border-amber-600 pb-1 font-bold text-amber-600' : 'text-stone-600 hover:text-amber-600' %>">Categorías</a>
-      <a href="/promociones" class="<%= currentPath === '/promociones' ? 'border-b-2 border-amber-600 pb-1 font-bold text-amber-600' : 'text-stone-600 hover:text-amber-600' %>">Promociones 🏷️</a>
+    <nav class="hidden min-w-0 flex-1 items-center justify-center gap-1 lg:flex" aria-label="Navegación principal">
+      <%- include('./public-nav') %>
     </nav>
 
-    <div class="flex flex-wrap items-center gap-2">
-      <a href="/carrito" class="flex items-center gap-2 rounded-lg bg-amber-600 px-3 py-2 text-sm font-semibold text-white hover:bg-amber-700">
-        🛒 Carrito
+    <div class="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
+      <a
+        href="/carrito"
+        class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-amber-600 px-3 py-2 text-sm font-semibold text-white hover:bg-amber-700"
+        aria-label="Carrito de compras, <%= cartCount || 0 %> productos"
+      >
+        <span aria-hidden="true">🛒</span>
+        <span class="hidden sm:inline">Carrito</span>
         <span class="rounded-full bg-white px-2 py-0.5 text-xs font-bold text-amber-600"><%= cartCount || 0 %></span>
       </a>
 
       <% if (currentUser) { %>
-        <span class="text-sm text-stone-600">
-          Hola, <strong><%= currentUser.fullName %></strong>
-          <% if (!can('cliente')) { %>
-            <span class="ml-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900"><%= currentUser.roleName %></span>
-          <% } %>
-        </span>
-        <% if (can('administrador')) { %>
-          <a href="/admin/personal" class="text-sm text-amber-700 hover:underline">Usuarios y roles</a>
-        <% } %>
         <% if (can('cliente')) { %>
-          <a href="/mi-perfil" class="text-sm text-amber-700 hover:underline">Mi perfil</a>
+          <div class="relative" data-user-menu>
+            <button
+              type="button"
+              class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-amber-600 bg-white p-2 text-amber-700 hover:bg-amber-50"
+              aria-haspopup="true"
+              aria-expanded="false"
+              aria-controls="user-menu"
+              data-user-menu-toggle
+            >
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6.75a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.5 20.25a7.5 7.5 0 0 1 15 0" />
+              </svg>
+              <span class="sr-only">Abrir menú de cuenta de <%= currentUser.fullName %></span>
+            </button>
+
+            <div
+              id="user-menu"
+              class="absolute right-0 top-full z-50 mt-2 hidden w-60 overflow-hidden rounded-xl border border-yellow-200 bg-white text-sm shadow-lg"
+              data-user-menu-panel
+            >
+              <div class="border-b border-yellow-200 px-4 py-3">
+                <p class="truncate font-semibold text-stone-800"><%= currentUser.fullName %></p>
+                <p class="truncate text-xs text-stone-500"><%= currentUser.email %></p>
+              </div>
+              <nav class="p-1.5" aria-label="Opciones de la cuenta">
+                <a href="/mi-perfil" class="block min-h-11 rounded-lg px-3 py-2.5 text-stone-700 hover:bg-amber-50 hover:text-amber-800">
+                  Mi perfil
+                </a>
+                <a href="/mi-perfil#mis-pedidos" class="block min-h-11 rounded-lg px-3 py-2.5 text-stone-700 hover:bg-amber-50 hover:text-amber-800">
+                  Mis pedidos
+                </a>
+              </nav>
+              <form action="/cerrar-sesion" method="post" class="border-t border-yellow-200 p-1.5">
+                <%- include('./csrf.ejs') %>
+                <button type="submit" class="block min-h-11 w-full rounded-lg px-3 py-2.5 text-left text-stone-700 hover:bg-amber-50 hover:text-amber-800">
+                  Cerrar sesión
+                </button>
+              </form>
+            </div>
+          </div>
+        <% } else { %>
+          <span class="hidden max-w-48 truncate text-sm text-stone-600 md:inline">
+            Hola, <strong><%= currentUser.fullName %></strong>
+            <span class="ml-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900"><%= currentUser.roleName %></span>
+          </span>
+          <form action="/cerrar-sesion" method="post" class="inline">
+            <%- include('./csrf.ejs') %>
+            <button
+              type="submit"
+              class="inline-flex min-h-11 items-center rounded-lg border border-amber-600 px-3 py-2 text-sm font-semibold text-amber-700 hover:bg-amber-50"
+            >
+              <span class="hidden sm:inline">Cerrar sesión</span>
+              <span class="sm:hidden">Salir</span>
+            </button>
+          </form>
         <% } %>
-        <form action="/cerrar-sesion" method="post" class="inline">
-          <%- include('./csrf.ejs') %>
-          <button type="submit" class="rounded-lg border border-amber-600 px-3 py-2 text-sm font-semibold text-amber-600 hover:bg-amber-100">Cerrar sesión</button>
-        </form>
       <% } else { %>
-        <a href="/iniciar-sesion" class="text-sm text-amber-700 hover:underline">Iniciar sesión</a>
-        <a href="/crear-cuenta" class="rounded-lg bg-amber-600 px-3 py-2 text-sm font-semibold text-white hover:bg-amber-700">Crear cuenta</a>
+        <a
+          href="/iniciar-sesion"
+          class="inline-flex min-h-11 items-center rounded-lg border border-amber-600 px-3 py-2 text-sm font-semibold text-amber-700 hover:bg-amber-50"
+        >
+          Iniciar sesión
+        </a>
       <% } %>
+
+      <button
+        type="button"
+        class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-yellow-300 bg-white p-2 text-amber-900 hover:bg-amber-50 lg:hidden"
+        aria-expanded="false"
+        aria-controls="site-mobile-menu"
+        data-nav-toggle
+      >
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5M3.75 17.25h16.5" />
+        </svg>
+        <span class="sr-only">Abrir menú de navegación</span>
+      </button>
     </div>
   </div>
+
+  <div id="site-mobile-menu" class="hidden border-t border-yellow-200 bg-white px-3 py-3 lg:hidden" data-nav-panel>
+    <nav class="mx-auto flex max-w-6xl flex-col gap-1" aria-label="Navegación principal móvil">
+      <%- include('./public-nav') %>
+    </nav>
+    <% if (currentUser && can('cliente')) { %>
+      <p class="mx-auto mt-2 max-w-6xl border-t border-yellow-200 px-3 pt-3 text-xs text-stone-500">
+        Sesión iniciada como <strong class="text-stone-700"><%= currentUser.fullName %></strong>
+      </p>
+    <% } %>
+  </div>
+
+  <script src="/js/navigation.js" defer></script>
 </header>

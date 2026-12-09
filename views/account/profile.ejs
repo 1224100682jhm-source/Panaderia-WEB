@@ -14,13 +14,17 @@
     <div class="mb-6">
       <h1 class="text-3xl font-extrabold text-amber-950">Mi perfil</h1>
       <p class="mt-1 text-sm text-stone-500">Consulta los datos de tu cuenta registrada.</p>
+      <nav class="mt-4 flex flex-wrap gap-2 text-sm" aria-label="Secciones del perfil">
+        <a href="#datos-cuenta" class="rounded-lg border border-yellow-300 bg-white px-3 py-2 font-semibold text-amber-800 hover:bg-amber-50">Datos de la cuenta</a>
+        <a href="#mis-pedidos" class="rounded-lg border border-yellow-300 bg-white px-3 py-2 font-semibold text-amber-800 hover:bg-amber-50">Mis pedidos</a>
+      </nav>
     </div>
 
     <div class="mb-6">
       <%- include('../partials/flash') %>
     </div>
 
-    <section class="rounded-2xl border border-yellow-200 bg-white p-6 shadow-sm">
+    <section id="datos-cuenta" class="scroll-mt-24 rounded-2xl border border-yellow-200 bg-white p-6 shadow-sm">
       <div class="mb-5 flex items-center gap-4">
         <div class="grid h-16 w-16 place-items-center rounded-full bg-amber-100 text-2xl" aria-hidden="true">👤</div>
         <div class="min-w-0">
@@ -44,7 +48,7 @@
         </div>
       </dl>
 
-      <div class="mt-6 border-t border-yellow-200 pt-5">
+      <div id="mis-pedidos" class="mt-6 scroll-mt-24 border-t border-yellow-200 pt-5">
         <h2 class="text-lg font-bold text-amber-950">Mis pedidos</h2>
         <% if (!orders.length) { %>
           <p class="mt-2 rounded-xl bg-stone-50 p-5 text-sm text-stone-500">Aún no hay pedidos asociados a esta cuenta.</p>

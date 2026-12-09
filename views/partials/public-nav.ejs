@@ -1,0 +1,29 @@
+<%
+  const isHome = currentPath === '/';
+  const isCatalog = currentPath === '/catalogo' || currentPath.startsWith('/producto/');
+  const isCategories = currentPath === '/categorias';
+  const isPromotions = currentPath === '/promociones';
+  const linkBase = 'inline-flex min-h-11 items-center rounded-lg px-3 py-2 text-sm font-medium';
+  const linkIdle = 'text-stone-600 hover:bg-amber-50 hover:text-amber-700';
+  const linkActive = 'bg-amber-100 font-semibold text-amber-900';
+%>
+<a
+  href="/"
+  class="<%= linkBase %> <%= isHome ? linkActive : linkIdle %>"
+  <% if (isHome) { %>aria-current="page"<% } %>
+>Inicio</a>
+<a
+  href="/catalogo"
+  class="<%= linkBase %> <%= isCatalog ? linkActive : linkIdle %>"
+  <% if (isCatalog) { %>aria-current="page"<% } %>
+>Catálogo</a>
+<a
+  href="/categorias"
+  class="<%= linkBase %> <%= isCategories ? linkActive : linkIdle %>"
+  <% if (isCategories) { %>aria-current="page"<% } %>
+>Categorías</a>
+<a
+  href="/promociones"
+  class="<%= linkBase %> <%= isPromotions ? linkActive : linkIdle %>"
+  <% if (isPromotions) { %>aria-current="page"<% } %>
+>Promociones <span aria-hidden="true">🏷️</span></a>

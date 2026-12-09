@@ -245,12 +245,46 @@ html body input[type='radio'] {
    -------------------------------------------------------------------------- */
 
 html body .site-header {
+  max-width: 100%;
   background-color: rgba(255, 252, 246, 0.92) !important;
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
   box-shadow:
     0 1px 0 rgba(60, 42, 29, 0.06),
     0 10px 30px -24px rgba(60, 42, 29, 0.5);
+}
+
+html body .site-header a,
+html body .site-header button,
+html body .staff-sidebar a,
+html body .staff-sidebar button,
+html body [data-sidebar-panel] a,
+html body [data-sidebar-panel] button {
+  touch-action: manipulation;
+}
+
+html body .site-header a:focus-visible,
+html body .site-header button:focus-visible,
+html body .staff-sidebar a:focus-visible,
+html body .staff-sidebar button:focus-visible,
+html body [data-sidebar-panel] a:focus-visible,
+html body [data-sidebar-panel] button:focus-visible {
+  outline: 2px solid var(--caramel-700);
+  outline-offset: 2px;
+}
+
+html body #site-mobile-menu,
+html body #staff-mobile-menu,
+html body [data-user-menu-panel] {
+  z-index: 60;
+}
+
+html body #staff-mobile-menu {
+  z-index: 70;
+}
+
+html body.nav-lock {
+  overflow: hidden;
 }
 
 html body .staff-sidebar {
