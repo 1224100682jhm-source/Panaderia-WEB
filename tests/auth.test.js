@@ -207,7 +207,12 @@ test('Cada rol inicia sesión, conserva la sesión y solo entra donde puede', as
     assert.equal(home.status, 200);
     const homeHtml = await home.text();
     assert.ok(homeHtml.includes(account.name));
-    assert.ok(homeHtml.includes(account.role));
+    if (account.profile) {
+      assert.doesNotMatch(homeHtml, /Sesión iniciada\s*·\s*Cliente/);
+      assert.doesNotMatch(homeHtml, /<span[^>]*>Cliente<\/span>/);
+    } else {
+      assert.ok(homeHtml.includes(account.role));
+    }
 
     const adminPage = await client.get('/admin/personal');
     if (account.admin) {
@@ -224,7 +229,9 @@ test('Cada rol inicia sesión, conserva la sesión y solo entra donde puede', as
     const profile = await client.get('/mi-perfil');
     if (account.profile) {
       assert.equal(profile.status, 200);
-      assert.ok((await profile.text()).includes(account.name));
+      const profileHtml = await profile.text();
+      assert.ok(profileHtml.includes(account.name));
+      assert.doesNotMatch(profileHtml, /<dt[^>]*>Rol<\/dt>/);
     } else {
       assert.equal(profile.status, 403);
     }
