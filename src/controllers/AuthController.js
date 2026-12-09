@@ -19,9 +19,21 @@ function formValues(body) {
   };
 }
 
+function destinationFor(user, returnTo) {
+  if (user.role === 'administrador') {
+    // El administrador siempre entra al panel; si venía de una ruta interna
+    // concreta se respeta esa ruta para no perder el contexto.
+    return returnTo.startsWith('/admin') ? returnTo : '/admin';
+  }
+
+  return returnTo;
+}
+
 function showLogin(req, res) {
   if (req.currentUser) {
-    return res.redirect('/');
+    return res.redirect(
+      req.currentUser.role === 'administrador' ? '/admin' : '/',
+    );
   }
 
   return res.render('auth/login', {
@@ -55,7 +67,7 @@ async function login(req, res, next) {
     });
 
     await establishUserSession(req, user);
-    return res.redirect(returnTo);
+    return res.redirect(destinationFor(user, returnTo));
   } catch (error) {
     if (
       isAppError(error) &&
