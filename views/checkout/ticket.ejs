@@ -7,49 +7,59 @@
   <style>
     :root { color-scheme: light; }
     * { box-sizing: border-box; }
+    @keyframes ticket-in {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
     body {
       margin: 0;
       min-height: 100vh;
-      background: #f3f1ec;
-      color: #292524;
+      background:
+        radial-gradient(900px 420px at 100% 0%, rgb(176 108 49 / 9%), transparent 60%),
+        #fbf6ec;
+      color: #3b291c;
       font-family: 'Courier New', Courier, monospace;
       padding: 1.5rem;
     }
     .ticket {
       width: min(24rem, 100%);
       margin: 0 auto;
-      background: #fff;
-      border: 1px solid #e7e5e4;
+      background: #fffcf6;
+      border: 1px solid #e7d8c2;
       border-radius: 0.75rem;
       padding: 1.5rem;
-      box-shadow: 0 12px 30px rgb(0 0 0 / 8%);
+      box-shadow: 0 24px 55px -30px rgb(59 41 28 / 45%);
+      animation: ticket-in 0.35s ease-out both;
     }
-    h1 { margin: 0; font-size: 1.1rem; text-align: center; letter-spacing: 0.04em; }
-    .muted { color: #78716c; }
+    h1 { margin: 0; font-size: 1.1rem; text-align: center; letter-spacing: 0.04em; color: #2a1d14; }
+    .muted { color: #75604b; }
     .center { text-align: center; }
     .folio {
       margin: 0.75rem 0;
       padding: 0.5rem;
-      border: 2px dashed #b45309;
+      border: 2px dashed #9c5a26;
+      border-radius: 0.35rem;
+      background: #fbf0e3;
+      color: #3b2110;
       text-align: center;
       font-size: 1.15rem;
       font-weight: 700;
       letter-spacing: 0.06em;
     }
-    .rule { border: 0; border-top: 1px dashed #d6d3d1; margin: 0.9rem 0; }
+    .rule { border: 0; border-top: 1px dashed #dcc3a0; margin: 0.9rem 0; }
     .row { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.8rem; margin: 0.25rem 0; }
     .row strong { text-align: right; }
     .items { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
     .items th, .items td { padding: 0.3rem 0; vertical-align: top; }
-    .items th { text-align: left; border-bottom: 1px dashed #d6d3d1; }
+    .items th { text-align: left; border-bottom: 1px dashed #dcc3a0; }
     .items .qty, .items .amount { text-align: right; white-space: nowrap; }
     .total { font-size: 1rem; font-weight: 700; }
-    .note { font-size: 0.72rem; line-height: 1.5; color: #57534e; }
+    .note { font-size: 0.72rem; line-height: 1.5; color: #5f4a37; }
     .actions { width: min(24rem, 100%); margin: 1rem auto 0; display: flex; gap: 0.5rem; justify-content: center; }
     .actions a, .actions button {
-      border: 1px solid #b45309;
-      background: #fff;
-      color: #b45309;
+      border: 1px solid #7e471f;
+      background: #fffcf6;
+      color: #7e471f;
       border-radius: 0.5rem;
       padding: 0.6rem 1rem;
       font: inherit;
@@ -57,11 +67,24 @@
       font-weight: 700;
       text-decoration: none;
       cursor: pointer;
+      transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
     }
-    .actions button { background: #b45309; color: #fff; }
+    .actions a:hover { background: #fbf0e3; }
+    .actions a:active, .actions button:active { transform: translateY(1px); }
+    .actions button { background: #9c5a26; color: #fffcf6; }
+    .actions button:hover { background: #7e471f; }
+    .actions a:focus-visible, .actions button:focus-visible {
+      outline: 3px solid #8a4a1e;
+      outline-offset: 2px;
+      box-shadow: 0 0 0 5px rgb(156 90 38 / 18%);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ticket { animation: none; }
+      .actions a, .actions button { transition: none; }
+    }
     @media print {
       body { background: #fff; padding: 0; }
-      .ticket { border: 0; box-shadow: none; width: 100%; padding: 0; }
+      .ticket { border: 0; box-shadow: none; width: 100%; padding: 0; animation: none; }
       .actions { display: none; }
     }
   </style>

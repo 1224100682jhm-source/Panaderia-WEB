@@ -5,35 +5,37 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><%= title %> | Dulces Delicias</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/js/theme-config.js"></script>
+  <link rel="stylesheet" href="/css/app.css">
 </head>
-<body class="flex min-h-screen flex-col bg-[#FAF6E9] text-stone-800">
+<body class="flex min-h-screen flex-col bg-yellow-50 text-stone-800">
   <%- include('../partials/public-header') %>
 
   <main class="mx-auto w-full max-w-4xl flex-1 px-4 py-8">
     <%- include('../partials/flash') %>
 
-    <a href="/catalogo" class="text-xs font-bold text-[#D97706] hover:underline">← Volver al catálogo</a>
+    <a href="/catalogo" class="text-xs font-bold text-amber-600 hover:underline">← Volver al catálogo</a>
 
-    <div class="mt-4 grid gap-8 rounded-2xl border border-[#F3E8C9] bg-white p-6 shadow-sm md:grid-cols-2">
+    <div class="mt-4 grid gap-8 rounded-2xl border border-yellow-200 bg-white p-6 shadow-sm md:grid-cols-2">
       <div class="relative h-72 overflow-hidden rounded-xl bg-stone-100">
         <% if (product.imageUrl) { %>
           <img src="<%= product.imageUrl %>" alt="<%= product.name %>" class="h-full w-full object-cover">
         <% } %>
-        <span class="absolute left-3 top-3 rounded-md px-2 py-1 text-[10px] font-bold text-white <%= product.available ? 'bg-[#059669]' : 'bg-[#DC2626]' %>">
+        <span class="absolute left-3 top-3 rounded-md px-2 py-1 text-[10px] font-bold text-white <%= product.available ? 'bg-emerald-600' : 'bg-red-600' %>">
           <%= product.available ? 'DISPONIBLE' : 'AGOTADO' %>
         </span>
       </div>
 
       <div class="flex flex-col justify-between">
         <div>
-          <span class="inline-block rounded bg-[#FEF3C7] px-2 py-1 text-[10px] font-bold uppercase text-[#B45309]"><%= product.categoryName %></span>
+          <span class="inline-block rounded bg-amber-100 px-2 py-1 text-[10px] font-bold uppercase text-amber-700"><%= product.categoryName %></span>
           <% if (product.isSeasonal) { %>
             <span class="ml-1 inline-block rounded bg-amber-100 px-2 py-1 text-[10px] font-bold uppercase text-amber-900">Temporada</span>
           <% } %>
-          <h1 class="mt-2 text-2xl font-extrabold text-[#512B11]"><%= product.name %></h1>
+          <h1 class="mt-2 text-2xl font-extrabold text-amber-950"><%= product.name %></h1>
           <p class="mt-1 text-xs text-stone-400">SKU: <%= product.sku %></p>
 
-          <p class="mt-3 text-2xl font-black text-[#D97706]">
+          <p class="mt-3 text-2xl font-black text-amber-600">
             <%= formatMoney(product.finalPrice) %>
             <% if (product.hasDiscount) { %>
               <span class="text-xs font-normal text-stone-400 line-through"><%= formatMoney(product.basePrice) %></span>
@@ -79,7 +81,7 @@
                 required
                 class="w-20 rounded-lg border border-stone-300 text-center font-bold focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200"
               >
-              <button type="submit" class="flex-1 rounded-lg bg-[#D97706] px-4 py-3 text-sm font-bold text-white hover:bg-[#B45309]">Agregar al carrito</button>
+              <button type="submit" class="flex-1 rounded-lg bg-amber-600 px-4 py-3 text-sm font-bold text-white hover:bg-amber-700">Agregar al carrito</button>
             </form>
             <p class="mt-2 text-xs text-stone-500">No puedes pedir más de las existencias disponibles.</p>
             <% if (cartQuantity) { %>
@@ -90,12 +92,12 @@
             <p class="mt-2 text-xs text-stone-500">Este producto está agotado y no se puede agregar ni comprar.</p>
           <% } %>
 
-          <a href="/carrito" class="mt-4 inline-block text-sm font-semibold text-[#B45309] hover:underline">Ir a mi carrito</a>
+          <a href="/carrito" class="mt-4 inline-block text-sm font-semibold text-amber-700 hover:underline">Ir a mi carrito</a>
         </div>
       </div>
     </div>
   </main>
 
-  <footer class="border-t border-[#F3E8C9] bg-[#FFFDF5] p-4 text-center text-xs text-stone-500">Dulces Delicias · Precios en MXN</footer>
+  <footer class="border-t border-yellow-200 bg-yellow-50 p-4 text-center text-xs text-stone-500">Dulces Delicias · Precios en MXN</footer>
 </body>
 </html>

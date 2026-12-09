@@ -1,48 +1,377 @@
+/* ==========================================================================
+   Dulces Delicias — sistema visual de panadería
+   Paleta cálida: crema, harina, café, caramelo y terracota.
+   Se carga después de Tailwind para reforzar estados, foco y movimiento.
+   ========================================================================== */
+
 :root {
   color-scheme: light;
-  font-family: Georgia, 'Times New Roman', serif;
-  background: #fff8ed;
-  color: #4a2c16;
+  --cream-50: #fbf6ec;
+  --cream-100: #f5ebdb;
+  --cream-200: #ead9be;
+  --cream-300: #dcc3a0;
+  --coffee-900: #2a1d14;
+  --coffee-800: #3b291c;
+  --coffee-700: #4d3827;
+  --coffee-500: #75604b;
+  --caramel-700: #7e471f;
+  --caramel-600: #9c5a26;
+  --caramel-500: #b06c31;
+  --terracotta: #a84e38;
+  --sage: #4f6743;
+  --danger: #9c4535;
+  --surface: #fffcf6;
+  --line: #e7d8c2;
+  --focus: #8a4a1e;
+  --font-sans: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+  --font-display: Georgia, 'Iowan Old Style', 'Palatino Linotype', Palatino, serif;
 }
 
-* {
-  box-sizing: border-box;
+html {
+  scroll-behavior: smooth;
+  scrollbar-color: #c6a77f #f4eadb;
 }
 
-body {
-  margin: 0;
+html body {
   min-height: 100vh;
-  display: grid;
-  place-items: center;
-  padding: 2rem;
+  background-color: var(--cream-50);
+  background-image:
+    radial-gradient(1100px 520px at 100% -8%, rgba(176, 108, 49, 0.1), transparent 62%),
+    radial-gradient(900px 480px at -8% 0%, rgba(168, 78, 56, 0.07), transparent 58%);
+  background-attachment: fixed;
+  color: var(--coffee-800);
+  font-family: var(--font-sans);
+  font-feature-settings: 'kern', 'liga';
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
-.shell {
+/* Barra de progreso de carga, sutil y sin bloquear la interacción. */
+@keyframes bakery-progress {
+  0% {
+    transform: scaleX(0);
+    opacity: 1;
+  }
+  65% {
+    transform: scaleX(0.82);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+
+html body::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 3px;
+  z-index: 9999;
+  pointer-events: none;
+  transform-origin: left center;
+  background: linear-gradient(90deg, var(--caramel-600), var(--terracotta), var(--caramel-500));
+  animation: bakery-progress 0.9s ease-out forwards;
+}
+
+@keyframes bakery-page-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes bakery-flash-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes bakery-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+html body main {
+  animation: bakery-page-in 0.3s ease-out both;
+}
+
+/* Mensajes y confirmaciones entran con suavidad. */
+html body [role='status'],
+html body [role='alert'] {
+  animation: bakery-flash-in 0.28s ease-out both;
+}
+
+/* --------------------------------------------------------------------------
+   Tipografía y jerarquía
+   -------------------------------------------------------------------------- */
+
+html body h1,
+html body h2,
+html body h3,
+html body .font-display {
+  font-family: var(--font-display, Georgia, 'Iowan Old Style', 'Palatino Linotype', Palatino, serif);
+  letter-spacing: -0.015em;
+}
+
+html body p,
+html body li,
+html body dd,
+html body dt {
+  line-height: 1.6;
+}
+
+html body ::selection {
+  background: #e8c9a4;
+  color: var(--coffee-900);
+}
+
+html body ::placeholder {
+  color: #7f6a55;
+  opacity: 1;
+}
+
+/* --------------------------------------------------------------------------
+   Enlaces y foco visible para teclado
+   -------------------------------------------------------------------------- */
+
+html body a {
+  text-underline-offset: 3px;
+}
+
+html body a[class*='bg-'],
+html body a[class*='border-'] {
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.12s ease;
+}
+
+html body :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--focus) !important;
+  outline-offset: 2px !important;
+  border-radius: 0.55rem;
+  box-shadow: 0 0 0 6px rgba(156, 90, 38, 0.16) !important;
+}
+
+/* --------------------------------------------------------------------------
+   Botones y controles
+   -------------------------------------------------------------------------- */
+
+html body button,
+html body [role='button'],
+html body summary {
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.12s ease,
+    opacity 0.18s ease;
+}
+
+html body button:not(:disabled):active,
+html body a[class*='bg-']:active,
+html body a[class*='border-']:active {
+  transform: translateY(1px);
+}
+
+html body button:disabled,
+html body [aria-disabled='true'] {
+  cursor: not-allowed;
+}
+
+html body button:disabled {
+  opacity: 0.72;
+  transform: none !important;
+}
+
+/* Indicador de carga en botones que ya deshabilitan el envío. */
+html body button[data-submit-button][disabled]::before,
+html body button[data-submit-label][disabled]::before {
+  content: '';
+  display: inline-block;
+  width: 0.95em;
+  height: 0.95em;
+  margin-right: 0.5em;
+  vertical-align: -0.12em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: bakery-spin 0.7s linear infinite;
+}
+
+html body input:not([type='checkbox']):not([type='radio']):not([type='hidden']),
+html body select,
+html body textarea {
+  background-color: #fffefb;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    background-color 0.18s ease;
+}
+
+html body input:not([type='checkbox']):not([type='radio']):not([type='hidden']):hover:not(:disabled),
+html body select:hover:not(:disabled),
+html body textarea:hover:not(:disabled) {
+  background-color: #fffaf1;
+}
+
+html body input:disabled,
+html body select:disabled,
+html body textarea:disabled {
+  background-color: var(--cream-100);
+  color: #8a7762;
+  cursor: not-allowed;
+}
+
+html body input[type='checkbox'],
+html body input[type='radio'] {
+  accent-color: var(--caramel-600);
+}
+
+/* --------------------------------------------------------------------------
+   Encabezado público y barra lateral del personal
+   -------------------------------------------------------------------------- */
+
+html body .site-header {
+  background-color: rgba(255, 252, 246, 0.92) !important;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow:
+    0 1px 0 rgba(60, 42, 29, 0.06),
+    0 10px 30px -24px rgba(60, 42, 29, 0.5);
+}
+
+html body .staff-sidebar {
+  background-image: linear-gradient(180deg, #fffcf6 0%, #fbf3e6 100%);
+  box-shadow: inset -1px 0 0 var(--line);
+}
+
+html body .staff-sidebar a[aria-current='page'] {
+  box-shadow: inset 3px 0 0 var(--caramel-600);
+}
+
+/* --------------------------------------------------------------------------
+   Tarjetas, tablas y transiciones de interacción
+   -------------------------------------------------------------------------- */
+
+html body .product-card {
+  transition:
+    transform 0.22s ease,
+    box-shadow 0.22s ease,
+    border-color 0.22s ease;
+}
+
+html body .product-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--cream-300);
+  box-shadow: 0 18px 40px -24px rgba(59, 41, 28, 0.45);
+}
+
+html body .product-card:focus-within {
+  border-color: var(--caramel-500);
+  box-shadow: 0 0 0 3px rgba(156, 90, 38, 0.14);
+}
+
+html body table {
+  border-collapse: collapse;
+}
+
+html body tbody tr {
+  transition: background-color 0.16s ease;
+}
+
+html body th {
+  letter-spacing: 0.03em;
+}
+
+html body details > summary {
+  list-style: none;
+}
+
+html body details > summary::-webkit-details-marker {
+  display: none;
+}
+
+html body details[open] > summary {
+  background-color: var(--cream-100);
+}
+
+/* --------------------------------------------------------------------------
+   Página de ticket imprimible
+   -------------------------------------------------------------------------- */
+
+html body .ticket-page {
+  background:
+    radial-gradient(900px 420px at 100% 0%, rgba(176, 108, 49, 0.09), transparent 60%),
+    var(--cream-50);
+}
+
+@media print {
+  html body::before {
+    display: none !important;
+  }
+
+  html body main {
+    animation: none !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Accesibilidad: respetar la preferencia de movimiento reducido
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  html body::before,
+  html body main,
+  html body [role='status'],
+  html body [role='alert'] {
+    animation: none !important;
+  }
+
+  html body *,
+  html body *::before,
+  html body *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Páginas de error heredadas (respaldo sin Tailwind)
+   -------------------------------------------------------------------------- */
+
+.error-shell {
   width: min(42rem, 100%);
-  background: #fffdf9;
-  border: 1px solid #f0d7b6;
+  margin: 3rem auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 1rem;
   padding: 2rem;
   box-shadow: 0 18px 45px rgb(120 72 24 / 12%);
 }
 
-.eyebrow {
+.error-eyebrow {
   margin: 0 0 0.5rem;
-  color: #b45309;
+  color: var(--caramel-700);
   font: 600 0.8rem/1.2 system-ui, sans-serif;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-}
-
-h1 {
-  margin: 0 0 1rem;
-  font-size: clamp(1.8rem, 4vw, 2.6rem);
-}
-
-p {
-  line-height: 1.65;
-}
-
-a {
-  color: #b45309;
 }

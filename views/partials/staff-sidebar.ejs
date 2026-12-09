@@ -6,7 +6,7 @@
       : 'Pedidos';
   const isDashboard = currentPath === '/admin' || currentPath.startsWith('/admin/dashboard');
 %>
-<aside class="fixed inset-y-0 left-0 z-20 hidden w-64 flex-col overflow-y-auto border-r border-yellow-200 bg-white p-5 lg:flex">
+<aside class="staff-sidebar fixed inset-y-0 left-0 z-20 hidden w-64 flex-col overflow-y-auto border-r border-yellow-200 bg-white p-5 lg:flex">
   <a href="/" class="mb-8 text-xl font-semibold text-amber-900">🥐 Dulces Delicias</a>
   <nav class="space-y-2 text-sm">
     <% if (can('administrador')) { %>

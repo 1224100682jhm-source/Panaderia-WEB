@@ -5,8 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><%= title %> | Dulces Delicias</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/js/theme-config.js"></script>
+  <link rel="stylesheet" href="/css/app.css">
 </head>
-<body class="flex min-h-screen flex-col bg-[#FAF6E9] text-stone-800">
+<body class="flex min-h-screen flex-col bg-yellow-50 text-stone-800">
   <%- include('../partials/public-header') %>
   <%- include('../partials/checkout-progress', { step: 2 }) %>
 
@@ -21,90 +23,90 @@
         </div>
       <% } %>
 
-      <section class="rounded-xl border border-[#F3E8C9] bg-white p-6 shadow-sm">
-        <h1 class="text-lg font-bold text-[#512B11]">Datos de contacto</h1>
+      <section class="rounded-xl border border-yellow-200 bg-white p-6 shadow-sm">
+        <h1 class="text-lg font-bold text-amber-950">Datos de contacto</h1>
         <p class="mt-1 text-sm text-stone-500">Los usaremos para avisarte cuando tu pedido esté listo.</p>
 
         <div class="mt-4 grid gap-4 sm:grid-cols-2">
           <div class="sm:col-span-2">
             <label for="nombre" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-stone-500">Nombre completo</label>
-            <input id="nombre" name="nombre" type="text" required value="<%= values.nombre %>" placeholder="Javier Méndez" class="w-full rounded-lg border <%= errors.nombre ? 'border-red-400' : 'border-stone-300' %> px-3 py-2 text-sm focus:border-[#D97706] focus:outline-none focus:ring-2 focus:ring-[#D97706]">
+            <input id="nombre" name="nombre" type="text" required value="<%= values.nombre %>" placeholder="Javier Méndez" class="w-full rounded-lg border <%= errors.nombre ? 'border-red-400' : 'border-stone-300' %> px-3 py-2 text-sm focus:border-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-600">
             <% if (errors.nombre) { %><p class="mt-1 text-xs text-red-600"><%= errors.nombre %></p><% } %>
           </div>
           <div>
             <label for="telefono" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-stone-500">Teléfono / WhatsApp</label>
-            <input id="telefono" name="telefono" type="tel" required value="<%= values.telefono %>" placeholder="418 123 4567" class="w-full rounded-lg border <%= errors.telefono ? 'border-red-400' : 'border-stone-300' %> px-3 py-2 text-sm focus:border-[#D97706] focus:outline-none focus:ring-2 focus:ring-[#D97706]">
+            <input id="telefono" name="telefono" type="tel" required value="<%= values.telefono %>" placeholder="418 123 4567" class="w-full rounded-lg border <%= errors.telefono ? 'border-red-400' : 'border-stone-300' %> px-3 py-2 text-sm focus:border-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-600">
             <% if (errors.telefono) { %><p class="mt-1 text-xs text-red-600"><%= errors.telefono %></p><% } %>
           </div>
           <div>
             <label for="correo" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-stone-500">Correo electrónico</label>
-            <input id="correo" name="correo" type="email" required value="<%= values.correo %>" placeholder="tucorreo@ejemplo.com" class="w-full rounded-lg border <%= errors.correo ? 'border-red-400' : 'border-stone-300' %> px-3 py-2 text-sm focus:border-[#D97706] focus:outline-none focus:ring-2 focus:ring-[#D97706]">
+            <input id="correo" name="correo" type="email" required value="<%= values.correo %>" placeholder="tucorreo@ejemplo.com" class="w-full rounded-lg border <%= errors.correo ? 'border-red-400' : 'border-stone-300' %> px-3 py-2 text-sm focus:border-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-600">
             <% if (errors.correo) { %><p class="mt-1 text-xs text-red-600"><%= errors.correo %></p><% } %>
             <p class="mt-1 text-xs text-stone-400">Aquí se envía el folio y el ticket.</p>
           </div>
         </div>
       </section>
 
-      <section class="rounded-xl border border-[#F3E8C9] bg-white p-6 shadow-sm">
-        <h2 class="text-lg font-bold text-[#512B11]">¿Cómo quieres recibir tu pedido?</h2>
+      <section class="rounded-xl border border-yellow-200 bg-white p-6 shadow-sm">
+        <h2 class="text-lg font-bold text-amber-950">¿Cómo quieres recibir tu pedido?</h2>
         <% if (errors.entrega) { %><p class="mt-1 text-xs text-red-600"><%= errors.entrega %></p><% } %>
         <div class="mt-4 grid gap-4 sm:grid-cols-2">
-          <label class="flex cursor-pointer gap-3 rounded-xl border-2 border-[#F3E8C9] p-4 transition has-[:checked]:border-[#D97706] has-[:checked]:bg-[#FEF3C7]">
+          <label class="flex cursor-pointer gap-3 rounded-xl border-2 border-yellow-200 p-4 transition has-[:checked]:border-amber-600 has-[:checked]:bg-amber-100">
             <input type="radio" name="entrega" value="domicilio" class="mt-1 accent-amber-600" <%= values.entrega !== 'recogida' ? 'checked' : '' %> data-delivery-toggle>
             <span>
-              <span class="block font-semibold text-[#512B11]">🛵 Envío a domicilio</span>
+              <span class="block font-semibold text-amber-950">🛵 Envío a domicilio</span>
               <span class="block text-xs text-stone-500">Lo llevamos a la dirección que indiques.</span>
             </span>
           </label>
-          <label class="flex cursor-pointer gap-3 rounded-xl border-2 border-[#F3E8C9] p-4 transition has-[:checked]:border-[#D97706] has-[:checked]:bg-[#FEF3C7]">
+          <label class="flex cursor-pointer gap-3 rounded-xl border-2 border-yellow-200 p-4 transition has-[:checked]:border-amber-600 has-[:checked]:bg-amber-100">
             <input type="radio" name="entrega" value="recogida" class="mt-1 accent-amber-600" <%= values.entrega === 'recogida' ? 'checked' : '' %> data-delivery-toggle>
             <span>
-              <span class="block font-semibold text-[#512B11]">🏪 Recogida en sucursal</span>
+              <span class="block font-semibold text-amber-950">🏪 Recogida en sucursal</span>
               <span class="block text-xs text-stone-500">Elige sucursal y horario. Sin costo de envío.</span>
             </span>
           </label>
         </div>
       </section>
 
-      <section id="bloque-domicilio" class="rounded-xl border border-[#F3E8C9] bg-white p-6 shadow-sm <%= values.entrega === 'recogida' ? 'hidden' : '' %>">
-        <h2 class="text-lg font-bold text-[#512B11]">Dirección de entrega</h2>
+      <section id="bloque-domicilio" class="rounded-xl border border-yellow-200 bg-white p-6 shadow-sm <%= values.entrega === 'recogida' ? 'hidden' : '' %>">
+        <h2 class="text-lg font-bold text-amber-950">Dirección de entrega</h2>
         <p class="mt-1 text-sm text-stone-500">No cobramos envío en esta versión.</p>
         <div class="mt-4 grid gap-4 sm:grid-cols-6">
           <div class="sm:col-span-4">
             <label for="calle" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-stone-500">Calle</label>
-            <input id="calle" name="calle" type="text" value="<%= values.calle %>" placeholder="Av. Hidalgo" class="w-full rounded-lg border <%= errors.calle ? 'border-red-400' : 'border-stone-300' %> px-3 py-2 text-sm focus:border-[#D97706] focus:outline-none focus:ring-2 focus:ring-[#D97706]">
+            <input id="calle" name="calle" type="text" value="<%= values.calle %>" placeholder="Av. Hidalgo" class="w-full rounded-lg border <%= errors.calle ? 'border-red-400' : 'border-stone-300' %> px-3 py-2 text-sm focus:border-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-600">
             <% if (errors.calle) { %><p class="mt-1 text-xs text-red-600"><%= errors.calle %></p><% } %>
           </div>
           <div class="sm:col-span-1">
             <label for="numeroExterior" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-stone-500">Núm. ext.</label>
-            <input id="numeroExterior" name="numeroExterior" type="text" value="<%= values.numeroExterior %>" placeholder="123" class="w-full rounded-lg border <%= errors.numeroExterior ? 'border-red-400' : 'border-stone-300' %> px-3 py-2 text-sm focus:border-[#D97706] focus:outline-none focus:ring-2 focus:ring-[#D97706]">
+            <input id="numeroExterior" name="numeroExterior" type="text" value="<%= values.numeroExterior %>" placeholder="123" class="w-full rounded-lg border <%= errors.numeroExterior ? 'border-red-400' : 'border-stone-300' %> px-3 py-2 text-sm focus:border-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-600">
             <% if (errors.numeroExterior) { %><p class="mt-1 text-xs text-red-600"><%= errors.numeroExterior %></p><% } %>
           </div>
           <div class="sm:col-span-1">
             <label for="numeroInterior" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-stone-500">Núm. int.</label>
-            <input id="numeroInterior" name="numeroInterior" type="text" value="<%= values.numeroInterior %>" placeholder="B" class="w-full rounded-lg border <%= errors.numeroInterior ? 'border-red-400' : 'border-stone-300' %> px-3 py-2 text-sm focus:border-[#D97706] focus:outline-none focus:ring-2 focus:ring-[#D97706]">
+            <input id="numeroInterior" name="numeroInterior" type="text" value="<%= values.numeroInterior %>" placeholder="B" class="w-full rounded-lg border <%= errors.numeroInterior ? 'border-red-400' : 'border-stone-300' %> px-3 py-2 text-sm focus:border-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-600">
             <% if (errors.numeroInterior) { %><p class="mt-1 text-xs text-red-600"><%= errors.numeroInterior %></p><% } %>
           </div>
           <div class="sm:col-span-3">
             <label for="colonia" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-stone-500">Colonia</label>
-            <input id="colonia" name="colonia" type="text" value="<%= values.colonia %>" placeholder="Centro" class="w-full rounded-lg border <%= errors.colonia ? 'border-red-400' : 'border-stone-300' %> px-3 py-2 text-sm focus:border-[#D97706] focus:outline-none focus:ring-2 focus:ring-[#D97706]">
+            <input id="colonia" name="colonia" type="text" value="<%= values.colonia %>" placeholder="Centro" class="w-full rounded-lg border <%= errors.colonia ? 'border-red-400' : 'border-stone-300' %> px-3 py-2 text-sm focus:border-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-600">
             <% if (errors.colonia) { %><p class="mt-1 text-xs text-red-600"><%= errors.colonia %></p><% } %>
           </div>
           <div class="sm:col-span-3">
             <label for="codigoPostal" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-stone-500">Código postal</label>
-            <input id="codigoPostal" name="codigoPostal" type="text" inputmode="numeric" maxlength="5" value="<%= values.codigoPostal %>" placeholder="37800" class="w-full rounded-lg border <%= errors.codigoPostal ? 'border-red-400' : 'border-stone-300' %> px-3 py-2 text-sm focus:border-[#D97706] focus:outline-none focus:ring-2 focus:ring-[#D97706]">
+            <input id="codigoPostal" name="codigoPostal" type="text" inputmode="numeric" maxlength="5" value="<%= values.codigoPostal %>" placeholder="37800" class="w-full rounded-lg border <%= errors.codigoPostal ? 'border-red-400' : 'border-stone-300' %> px-3 py-2 text-sm focus:border-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-600">
             <% if (errors.codigoPostal) { %><p class="mt-1 text-xs text-red-600"><%= errors.codigoPostal %></p><% } %>
           </div>
           <div class="sm:col-span-6">
             <label for="referencias" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-stone-500">Referencias</label>
-            <textarea id="referencias" name="referencias" rows="2" placeholder="Entre calles, color de fachada, portón negro…" class="w-full rounded-lg border <%= errors.referencias ? 'border-red-400' : 'border-stone-300' %> px-3 py-2 text-sm focus:border-[#D97706] focus:outline-none focus:ring-2 focus:ring-[#D97706]"><%= values.referencias %></textarea>
+            <textarea id="referencias" name="referencias" rows="2" placeholder="Entre calles, color de fachada, portón negro…" class="w-full rounded-lg border <%= errors.referencias ? 'border-red-400' : 'border-stone-300' %> px-3 py-2 text-sm focus:border-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-600"><%= values.referencias %></textarea>
             <% if (errors.referencias) { %><p class="mt-1 text-xs text-red-600"><%= errors.referencias %></p><% } %>
           </div>
         </div>
       </section>
 
-      <section id="bloque-recogida" class="rounded-xl border border-[#F3E8C9] bg-white p-6 shadow-sm <%= values.entrega === 'recogida' ? '' : 'hidden' %>">
-        <h2 class="text-lg font-bold text-[#512B11]">Recogida en sucursal</h2>
+      <section id="bloque-recogida" class="rounded-xl border border-yellow-200 bg-white p-6 shadow-sm <%= values.entrega === 'recogida' ? '' : 'hidden' %>">
+        <h2 class="text-lg font-bold text-amber-950">Recogida en sucursal</h2>
         <p class="mt-1 text-sm text-stone-500">Elige dónde y cuándo pasar por tu pedido.</p>
 
         <% if (!branches.length) { %>
@@ -116,7 +118,7 @@
           <div class="mt-4 grid gap-4 sm:grid-cols-2">
             <div>
               <label for="sucursal" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-stone-500">Sucursal</label>
-              <select id="sucursal" name="sucursal" class="w-full rounded-lg border <%= errors.sucursal ? 'border-red-400' : 'border-stone-300' %> bg-white px-3 py-2 text-sm focus:border-[#D97706] focus:outline-none focus:ring-2 focus:ring-[#D97706]" data-branch-select>
+              <select id="sucursal" name="sucursal" class="w-full rounded-lg border <%= errors.sucursal ? 'border-red-400' : 'border-stone-300' %> bg-white px-3 py-2 text-sm focus:border-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-600" data-branch-select>
                 <% branches.forEach((branch) => { %>
                   <option value="<%= branch.id %>" <%= String(branch.id) === String(selectedBranch.id) ? 'selected' : '' %>><%= branch.name %></option>
                 <% }) %>
@@ -125,7 +127,7 @@
             </div>
             <div>
               <label for="horario" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-stone-500">Horario estimado</label>
-              <select id="horario" name="horario" class="w-full rounded-lg border <%= errors.horario ? 'border-red-400' : 'border-stone-300' %> bg-white px-3 py-2 text-sm focus:border-[#D97706] focus:outline-none focus:ring-2 focus:ring-[#D97706]" data-slot-select>
+              <select id="horario" name="horario" class="w-full rounded-lg border <%= errors.horario ? 'border-red-400' : 'border-stone-300' %> bg-white px-3 py-2 text-sm focus:border-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-600" data-slot-select>
                 <% selectedBranch.slots.forEach((slot) => { %>
                   <option value="<%= slot.value %>" <%= slot.value === values.horario ? 'selected' : '' %>><%= slot.label %></option>
                 <% }) %>
@@ -133,7 +135,7 @@
               <% if (errors.horario) { %><p class="mt-1 text-xs text-red-600"><%= errors.horario %></p><% } %>
             </div>
           </div>
-          <div class="mt-4 rounded-lg border border-[#F3E8C9] bg-[#FEF3C7]/60 p-3 text-xs text-[#92400E]">
+          <div class="mt-4 rounded-lg border border-yellow-200 bg-amber-100/60 p-3 text-xs text-amber-800">
             <p class="font-semibold"><%= selectedBranch.name %></p>
             <p><%= selectedBranch.address %></p>
             <p><%= selectedBranch.scheduleSummary %></p>
@@ -143,17 +145,17 @@
       </section>
 
       <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
-        <a href="/carrito" class="py-2.5 text-center text-sm text-stone-500 hover:text-[#512B11]">← Volver al carrito</a>
-        <button type="submit" class="rounded-lg bg-[#D97706] px-8 py-2.5 text-sm font-semibold text-white hover:bg-[#B45309]">
+        <a href="/carrito" class="py-2.5 text-center text-sm text-stone-500 hover:text-amber-950">← Volver al carrito</a>
+        <button type="submit" class="rounded-lg bg-amber-600 px-8 py-2.5 text-sm font-semibold text-white hover:bg-amber-700">
           Continuar al pago
         </button>
       </div>
     </form>
 
     <aside>
-      <div class="sticky top-6 rounded-xl border border-[#F3E8C9] bg-white p-6 shadow-sm">
-        <h2 class="text-lg font-bold text-[#512B11]">Resumen de tu pedido</h2>
-        <ul class="mt-4 divide-y divide-[#F3E8C9] text-sm">
+      <div class="sticky top-6 rounded-xl border border-yellow-200 bg-white p-6 shadow-sm">
+        <h2 class="text-lg font-bold text-amber-950">Resumen de tu pedido</h2>
+        <ul class="mt-4 divide-y divide-yellow-200 text-sm">
           <% summary.lines.forEach((line) => { %>
             <li class="flex items-start justify-between gap-3 py-2">
               <span class="min-w-0">
@@ -164,17 +166,17 @@
             </li>
           <% }) %>
         </ul>
-        <dl class="mt-4 space-y-2 border-t border-[#F3E8C9] pt-4 text-sm">
+        <dl class="mt-4 space-y-2 border-t border-yellow-200 pt-4 text-sm">
           <div class="flex justify-between"><dt class="text-stone-600">Subtotal</dt><dd><%= formatMoney(summary.baseSubtotal) %></dd></div>
           <div class="flex justify-between"><dt class="text-stone-600">Descuentos</dt><dd class="text-red-700">-<%= formatMoney(summary.discountTotal) %></dd></div>
-          <div class="flex justify-between border-t border-[#F3E8C9] pt-2 text-base font-bold"><dt>Total</dt><dd class="text-[#D97706]"><%= formatMoney(summary.total) %></dd></div>
+          <div class="flex justify-between border-t border-yellow-200 pt-2 text-base font-bold"><dt>Total</dt><dd class="text-amber-600"><%= formatMoney(summary.total) %></dd></div>
         </dl>
         <p class="mt-3 text-xs text-stone-500">Precios en MXN. Sin impuestos ni costo de envío.</p>
       </div>
     </aside>
   </main>
 
-  <footer class="border-t border-[#F3E8C9] bg-[#FFFDF5] p-4 text-center text-xs text-stone-500">Dulces Delicias · Precios en MXN</footer>
+  <footer class="border-t border-yellow-200 bg-yellow-50 p-4 text-center text-xs text-stone-500">Dulces Delicias · Precios en MXN</footer>
 
   <script type="application/json" id="pickup-branches"><%- JSON.stringify(branches).replace(/</g, '\\u003c') %></script>
   <script src="/js/checkout.js"></script>

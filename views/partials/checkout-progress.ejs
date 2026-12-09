@@ -9,14 +9,14 @@
     <% steps.forEach((item, index) => { %>
       <% const done = item.id < step; %>
       <% const active = item.id === step; %>
-      <li class="flex items-center gap-2 <%= done ? 'text-emerald-700' : active ? 'text-[#B45309]' : 'text-stone-400' %>">
-        <span class="grid h-7 w-7 place-items-center rounded-full <%= done ? 'bg-emerald-600 text-white' : active ? 'bg-[#D97706] text-white' : 'border border-[#F3E8C9] bg-white' %>">
+      <li class="flex items-center gap-2 <%= done ? 'text-emerald-700' : active ? 'text-amber-700' : 'text-stone-400' %>">
+        <span class="grid h-7 w-7 place-items-center rounded-full <%= done ? 'bg-emerald-600 text-white' : active ? 'bg-amber-600 text-white' : 'border border-yellow-200 bg-white' %>">
           <%= done ? '✓' : item.id %>
         </span>
         <%= item.label %>
       </li>
       <% if (index < steps.length - 1) { %>
-        <li class="h-px flex-1 bg-<%= done ? 'emerald-300' : '[#F3E8C9]' %>"></li>
+        <li class="h-px flex-1 bg-<%= done ? 'emerald-300' : 'yellow-200' %>"></li>
       <% } %>
     <% }) %>
   </ol>
