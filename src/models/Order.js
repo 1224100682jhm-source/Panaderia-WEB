@@ -95,6 +95,23 @@ async function listForStaff({
   return rows;
 }
 
+async function listForUser(userId, { client = null } = {}) {
+  const { rows } = await runner(client).query(
+    `SELECT o.folio, o.created_at, o.delivery_type, o.status, o.total,
+            p.method AS payment_method, p.status AS payment_status,
+            (SELECT count(*)::int
+               FROM order_items oi
+              WHERE oi.order_id = o.id) AS item_count
+       FROM orders o
+       LEFT JOIN payments p ON p.order_id = o.id
+      WHERE o.user_id = $1
+      ORDER BY o.created_at DESC, o.id DESC`,
+    [userId],
+  );
+
+  return rows;
+}
+
 async function countForStaff({
   statuses = [],
   search = '',
@@ -435,6 +452,7 @@ module.exports = {
   addPayment,
   addHistory,
   findByFolio,
+  listForUser,
   listForStaff,
   countForStaff,
   countByStatus,

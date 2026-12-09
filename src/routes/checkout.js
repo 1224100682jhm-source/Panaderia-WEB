@@ -3,6 +3,7 @@
 const express = require('express');
 const CheckoutController = require('../controllers/CheckoutController');
 const TicketController = require('../controllers/TicketController');
+const TrackingController = require('../controllers/TrackingController');
 const {
   checkoutContactRules,
   checkoutPaymentRules,
@@ -34,5 +35,7 @@ router.get(
   CheckoutController.showConfirmation,
 );
 router.get('/ticket/:folio', TicketController.show);
+router.get('/seguimiento-pedido', TrackingController.show);
+router.post('/seguimiento-pedido', TrackingController.track);
 
 module.exports = router;

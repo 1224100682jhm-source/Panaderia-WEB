@@ -1,36 +1,32 @@
+<script src="/js/csrf.js" data-csrf-token="<%= typeof csrfToken === 'undefined' ? '' : csrfToken %>" defer></script>
 <header class="sticky top-0 z-50 border-b border-[#F3E8C9] bg-[#FFFDF5]">
-  <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 p-4">
-    <a href="/" class="text-2xl font-bold text-[#8B4513]">🥐 Dulces Delicias</a>
+  <div class="mx-auto flex max-w-6xl flex-col gap-3 p-4 xl:flex-row xl:flex-nowrap xl:items-center xl:justify-between">
+    <a href="/" class="shrink-0 text-2xl font-bold text-[#8B4513]">🥐 Dulces Delicias</a>
 
-    <nav class="order-3 flex w-full flex-wrap items-center gap-4 text-sm font-medium lg:order-none lg:w-auto">
+    <nav class="order-3 flex w-full flex-wrap items-center gap-4 text-sm font-medium xl:order-none xl:w-auto xl:flex-nowrap xl:shrink-0">
+      <a href="/" class="<%= currentPath === '/' ? 'border-b-2 border-[#D97706] pb-1 font-bold text-[#D97706]' : 'text-stone-600 hover:text-[#D97706]' %>" <%= currentPath === '/' ? 'aria-current="page"' : '' %>>Inicio</a>
       <a href="/catalogo" class="<%= currentPath === '/catalogo' ? 'border-b-2 border-[#D97706] pb-1 font-bold text-[#D97706]' : 'text-stone-600 hover:text-[#D97706]' %>">Catálogo</a>
       <a href="/categorias" class="<%= currentPath === '/categorias' ? 'border-b-2 border-[#D97706] pb-1 font-bold text-[#D97706]' : 'text-stone-600 hover:text-[#D97706]' %>">Categorías</a>
       <a href="/promociones" class="<%= currentPath === '/promociones' ? 'border-b-2 border-[#D97706] pb-1 font-bold text-[#D97706]' : 'text-stone-600 hover:text-[#D97706]' %>">Promociones 🏷️</a>
+      <a href="/seguimiento-pedido" class="text-stone-600 hover:text-[#D97706]">Seguimiento</a>
     </nav>
 
-    <div class="flex flex-wrap items-center gap-2">
+    <div class="flex flex-wrap items-center gap-2 xl:justify-end">
       <a href="/carrito" class="flex items-center gap-2 rounded-lg bg-[#D97706] px-3 py-2 text-sm font-semibold text-white hover:bg-[#B45309]">
         🛒 Carrito
         <span class="rounded-full bg-white px-2 py-0.5 text-xs font-bold text-[#D97706]"><%= cartCount || 0 %></span>
       </a>
 
       <% if (currentUser) { %>
-        <span class="text-sm text-stone-600">
-          Hola, <strong><%= currentUser.fullName %></strong>
-          <span class="ml-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900"><%= currentUser.roleName %></span>
-        </span>
         <% if (can('administrador')) { %>
           <a href="/admin/personal" class="text-sm text-[#B45309] hover:underline">Usuarios y roles</a>
         <% } %>
-        <% if (can('cliente')) { %>
-          <a href="/mi-perfil" class="text-sm text-[#B45309] hover:underline">Mi perfil</a>
-        <% } %>
+        <a href="/mi-perfil" class="text-sm text-[#B45309] hover:underline">Mi perfil</a>
         <form action="/cerrar-sesion" method="post" class="inline">
           <button type="submit" class="rounded-lg border border-[#D97706] px-3 py-2 text-sm font-semibold text-[#D97706] hover:bg-[#FEF3C7]">Cerrar sesión</button>
         </form>
       <% } else { %>
-        <a href="/iniciar-sesion" class="text-sm text-[#B45309] hover:underline">Iniciar sesión</a>
-        <a href="/crear-cuenta" class="rounded-lg bg-[#D97706] px-3 py-2 text-sm font-semibold text-white hover:bg-[#B45309]">Crear cuenta</a>
+        <a href="/iniciar-sesion" class="rounded-lg bg-[#D97706] px-3 py-2 text-sm font-semibold text-white hover:bg-[#B45309]">Iniciar sesión</a>
       <% } %>
     </div>
   </div>

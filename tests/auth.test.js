@@ -131,28 +131,28 @@ test('Cada rol inicia sesión, conserva la sesión y solo entra donde puede', as
       name: 'Administrador Demo',
       role: 'Administrador',
       admin: true,
-      profile: false,
+      profile: true,
     },
     {
       email: 'empleado@panaderia.local',
       name: 'Empleado Demo',
       role: 'Empleado',
       admin: false,
-      profile: false,
+      profile: true,
     },
     {
       email: 'cocina@panaderia.local',
       name: 'Cocina Demo',
       role: 'Cocina',
       admin: false,
-      profile: false,
+      profile: true,
     },
     {
       email: 'repartidor@panaderia.local',
       name: 'Repartidor Demo',
       role: 'Repartidor',
       admin: false,
-      profile: false,
+      profile: true,
     },
     {
       email: 'cliente@panaderia.local',
@@ -199,12 +199,11 @@ test('Cada rol inicia sesión, conserva la sesión y solo entra donde puede', as
     }
 
     const profile = await client.get('/mi-perfil');
-    if (account.profile) {
-      assert.equal(profile.status, 200);
-      assert.ok((await profile.text()).includes(account.name));
-    } else {
-      assert.equal(profile.status, 403);
-    }
+    assert.equal(profile.status, 200);
+    const profileHtml = await profile.text();
+    assert.ok(profileHtml.includes(account.name));
+    assert.ok(profileHtml.includes('Mi perfil'));
+    assert.ok(profileHtml.includes('Seguimiento'));
   }
 });
 

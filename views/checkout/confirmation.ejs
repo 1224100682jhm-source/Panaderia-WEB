@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><%= title %> | Dulces Delicias</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/table-borders.css">
 </head>
 <body class="flex min-h-screen flex-col bg-[#FAF6E9] text-stone-800">
   <%- include('../partials/public-header') %>
@@ -130,6 +131,9 @@
     <div class="flex flex-col gap-3 sm:flex-row sm:justify-between">
       <a href="/catalogo" class="rounded-lg border border-[#D97706] px-5 py-2.5 text-center text-sm font-semibold text-[#B45309] hover:bg-[#FEF3C7]">
         Seguir comprando
+      </a>
+      <a href="/seguimiento-pedido" class="rounded-lg border border-stone-700 px-5 py-2.5 text-center text-sm font-semibold text-stone-800 hover:bg-stone-100">
+        Consultar seguimiento
       </a>
       <a href="/ticket/<%= encodeURIComponent(order.folio) %><%= accessToken ? '?token=' + encodeURIComponent(accessToken) : '' %>" class="rounded-lg bg-[#D97706] px-5 py-2.5 text-center text-sm font-semibold text-white hover:bg-[#B45309]">
         Ver e imprimir ticket

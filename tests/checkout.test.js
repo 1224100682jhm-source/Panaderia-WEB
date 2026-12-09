@@ -614,12 +614,12 @@ test('Si el stock cambió, el backend rechaza el pedido y lo informa en el carri
   }
 });
 
-test('Un cliente registrado conserva su pedido y puede abrir el ticket sin token', async () => {
+test('Un empleado registrado consulta su perfil, pedidos propios y ticket sin token', async () => {
   const client = new HttpClient();
   const email = `${EMAIL_PREFIX}-client@example.com`;
 
   const login = await client.post('/iniciar-sesion', {
-    email: 'cliente@panaderia.local',
+    email: 'empleado@panaderia.local',
     password: DEMO_PASSWORD,
   });
   assert.equal(login.status, 302);
@@ -659,10 +659,54 @@ test('Un cliente registrado conserva su pedido y puede abrir el ticket sin token
   assert.equal(ticket.status, 200);
   assert.ok((await ticket.text()).includes(confirmation.folio));
 
+  const profile = await client.get('/mi-perfil');
+  assert.equal(profile.status, 200);
+  const profileHtml = await profile.text();
+  assert.ok(profileHtml.includes(confirmation.folio));
+  assert.ok(profileHtml.includes('Recibido'));
+  assert.ok(profileHtml.includes('Ver estado'));
+
   // Un invitado sin token no puede ver el pedido de otra persona.
   const stranger = new HttpClient();
   const forbidden = await stranger.get(
     `/ticket/${encodeURIComponent(confirmation.folio)}`,
   );
   assert.equal(forbidden.status, 404);
+});
+
+test('Un invitado consulta el estado de su pedido con folio y token', async () => {
+  const client = new HttpClient();
+  await addToCart(client, 'PD-001', 1);
+
+  const saved = await saveContact(client, contactFor());
+  assert.equal(saved.status, 302);
+
+  const payment = await openPayment(client);
+  const created = await client.post(
+    '/checkout/pago',
+    paymentBody(payment.submissionId),
+  );
+  assert.equal(created.status, 302);
+  const confirmation = confirmationFrom(created.headers.get('location'));
+
+  const tracking = await client.post('/seguimiento-pedido', {
+    folio: confirmation.folio,
+    token: confirmation.token,
+  });
+  assert.equal(tracking.status, 200);
+  const trackingHtml = await tracking.text();
+  assert.ok(trackingHtml.includes(confirmation.folio));
+  assert.ok(trackingHtml.includes('Estado de pedido') || trackingHtml.includes('Recibido'));
+  assert.ok(trackingHtml.includes('Ver ticket del pedido'));
+
+  const invalidToken = await new HttpClient().post('/seguimiento-pedido', {
+    folio: confirmation.folio,
+    token: 'token-no-valido',
+  });
+  assert.equal(invalidToken.status, 404);
+  assert.ok(
+    (await invalidToken.text()).includes(
+      'No encontramos un pedido con esos datos de consulta.',
+    ),
+  );
 });

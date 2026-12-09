@@ -14,6 +14,7 @@ const { renderForbidden } = require('../middlewares/errors');
 const router = express.Router();
 
 router.get('/', HomeController.index);
+router.get('/index.html', (req, res) => res.redirect('/'));
 router.get('/health', HealthController.show);
 router.get('/403', (req, res) => renderForbidden(req, res));
 

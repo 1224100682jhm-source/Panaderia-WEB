@@ -6,6 +6,7 @@
       : 'Pedidos';
   const isDashboard = currentPath === '/admin' || currentPath.startsWith('/admin/dashboard');
 %>
+<script src="/js/csrf.js" data-csrf-token="<%= typeof csrfToken === 'undefined' ? '' : csrfToken %>" defer></script>
 <aside class="fixed inset-y-0 left-0 z-20 hidden w-64 flex-col overflow-y-auto border-r border-yellow-200 bg-white p-5 lg:flex">
   <a href="/" class="mb-8 text-xl font-semibold text-amber-900">🥐 Dulces Delicias</a>
   <nav class="space-y-2 text-sm">
@@ -28,6 +29,8 @@
   <div class="mt-auto border-t border-yellow-100 pt-4">
     <p class="px-3 text-xs text-stone-500">Sesión: <b><%= currentUser.fullName %></b></p>
     <p class="mb-3 truncate px-3 text-xs text-stone-500">Rol: <b><%= currentUser.roleName %></b></p>
+    <a href="/mi-perfil" class="mb-2 block rounded-lg px-3 py-2 text-sm font-semibold text-amber-900 hover:bg-yellow-50">👤 Mi perfil</a>
+    <a href="/seguimiento-pedido" class="mb-3 block rounded-lg px-3 py-2 text-sm font-semibold text-amber-900 hover:bg-yellow-50">🔎 Seguimiento de pedido</a>
     <form action="/cerrar-sesion" method="post">
       <button type="submit" class="w-full rounded-lg bg-stone-800 px-4 py-2 text-sm text-white hover:bg-stone-700">Cerrar sesión</button>
     </form>
@@ -52,6 +55,8 @@
           <a href="/admin/inventario" class="block rounded-lg px-3 py-2 <%= currentPath.startsWith('/admin/inventario') ? 'bg-amber-100 font-semibold text-amber-800' : 'hover:bg-yellow-50' %>" <%= currentPath.startsWith('/admin/inventario') ? 'aria-current="page"' : '' %>>📦 Inventario</a>
           <a href="/admin/personal" class="block rounded-lg px-3 py-2 <%= currentPath.startsWith('/admin/personal') ? 'bg-amber-100 font-semibold text-amber-800' : 'hover:bg-yellow-50' %>" <%= currentPath.startsWith('/admin/personal') ? 'aria-current="page"' : '' %>>👥 Usuarios y roles</a>
         <% } %>
+        <a href="/mi-perfil" class="block rounded-lg px-3 py-2 hover:bg-yellow-50">👤 Mi perfil</a>
+        <a href="/seguimiento-pedido" class="block rounded-lg px-3 py-2 hover:bg-yellow-50">🔎 Seguimiento de pedido</a>
         <p class="mt-2 truncate px-3 text-xs text-stone-500"><%= currentUser.fullName %> · <%= currentUser.roleName %></p>
         <form action="/cerrar-sesion" method="post" class="mt-2">
           <button type="submit" class="w-full rounded-lg bg-stone-800 px-4 py-2 text-sm text-white hover:bg-stone-700">Cerrar sesión</button>

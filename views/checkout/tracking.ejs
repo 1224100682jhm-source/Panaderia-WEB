@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="/css/table-borders.css">
+  <title><%= title %> | Dulces Delicias</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="flex min-h-screen flex-col bg-[#FAF6E9] text-stone-800">
+  <%- include('../partials/public-header') %>
+
+  <main class="mx-auto w-full max-w-3xl flex-1 space-y-6 px-4 py-8">
+    <section class="rounded-2xl border border-[#F3E8C9] bg-white p-6 shadow-sm sm:p-8">
+      <p class="text-sm font-semibold uppercase tracking-wide text-amber-800">Compras como invitado</p>
+      <h1 class="mt-1 text-3xl font-extrabold text-[#512B11]">Seguimiento de pedido</h1>
+      <p class="mt-2 text-sm text-stone-600">
+        Ingresa el folio y el token que recibiste al confirmar tu compra. El token protege la información de tu pedido.
+      </p>
+
+      <% if (formError) { %>
+        <p role="alert" class="mt-5 rounded-lg border border-red-800 bg-red-50 p-3 text-sm text-red-900"><%= formError %></p>
+      <% } %>
+
+      <form action="/seguimiento-pedido" method="post" class="mt-5 grid gap-4 sm:grid-cols-2">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div>
+          <label for="folio" class="mb-1 block text-sm font-semibold text-stone-800">Folio del pedido</label>
+          <input id="folio" name="folio" value="<%= values.folio %>" required autocomplete="off" class="w-full rounded-lg border border-stone-800 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-500">
+        </div>
+        <div>
+          <label for="token" class="mb-1 block text-sm font-semibold text-stone-800">Token de consulta</label>
+          <input id="token" name="token" type="password" required autocomplete="off" class="w-full rounded-lg border border-stone-800 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-500">
+        </div>
+        <button type="submit" class="rounded-lg bg-[#D97706] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#B45309] sm:col-span-2">Consultar pedido</button>
+      </form>
+    </section>
+
+    <% if (tracking) { %>
+      <section class="rounded-2xl border border-stone-800 bg-white p-6 shadow-sm sm:p-8" aria-live="polite">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <p class="text-sm text-stone-600">Folio</p>
+            <h2 class="text-2xl font-extrabold text-[#512B11]"><%= tracking.folio %></h2>
+            <p class="mt-1 text-xs text-stone-600">Registrado el <%= formatDateTime(tracking.createdAt) %></p>
+          </div>
+          <div class="text-right">
+            <p class="text-xs font-semibold uppercase tracking-wide text-stone-700">Estado del pedido</p>
+            <span class="mt-1 inline-block rounded-full border border-stone-800 bg-amber-100 px-4 py-2 text-sm font-bold text-stone-950"><%= tracking.statusLabel %></span>
+          </div>
+        </div>
+
+        <dl class="mt-6 grid gap-3 sm:grid-cols-3">
+          <div class="rounded-lg border border-stone-800 p-4">
+            <dt class="text-xs font-semibold uppercase tracking-wide text-stone-700">Entrega</dt>
+            <dd class="mt-1 font-semibold text-stone-950"><%= tracking.deliveryTypeLabel %></dd>
+          </div>
+          <div class="rounded-lg border border-stone-800 p-4">
+            <dt class="text-xs font-semibold uppercase tracking-wide text-stone-700">Pago</dt>
+            <dd class="mt-1 font-semibold text-stone-950"><%= tracking.paymentStatusLabel %></dd>
+            <% if (tracking.paymentMethodLabel) { %><dd class="mt-1 text-xs text-stone-700"><%= tracking.paymentMethodLabel %></dd><% } %>
+          </div>
+          <div class="rounded-lg border border-stone-800 p-4">
+            <dt class="text-xs font-semibold uppercase tracking-wide text-stone-700">Total</dt>
+            <dd class="mt-1 font-semibold text-stone-950"><%= formatMoney(tracking.total) %></dd>
+          </div>
+        </dl>
+
+        <p class="mt-5 text-sm text-stone-700">El estado se actualiza cuando el personal avanza el pedido. Conserva tu folio para futuras consultas.</p>
+        <a href="<%= tracking.ticketUrl %>" class="mt-5 inline-block rounded-lg border border-stone-800 px-4 py-2 text-sm font-semibold text-stone-900 hover:bg-stone-100">Ver ticket del pedido</a>
+      </section>
+    <% } %>
+
+    <p class="text-center text-sm text-stone-700">
+      ¿Tienes una cuenta?
+      <a href="/iniciar-sesion" class="font-semibold text-amber-900 underline">Inicia sesión</a>
+      para ver tus pedidos en
+      <a href="/mi-perfil" class="font-semibold text-amber-900 underline">Mi perfil</a>.
+    </p>
+  </main>
+
+  <footer class="border-t border-[#F3E8C9] bg-[#FFFDF5] p-4 text-center text-xs text-stone-600">Dulces Delicias</footer>
+</body>
+</html>

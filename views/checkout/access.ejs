@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="/css/table-borders.css">
   <title><%= title %> | Dulces Delicias</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
@@ -37,7 +38,7 @@
         <h2 class="text-lg font-bold text-[#512B11]">Comprar como invitado</h2>
         <p class="mt-2 text-sm text-stone-600">
           Solo necesitamos tu nombre, correo y teléfono. Al confirmar recibirás un folio y un
-          token para consultar tu ticket sin crear una cuenta.
+          token para consultar el estado de tu pedido y tu ticket sin crear una cuenta.
         </p>
         <form action="/checkout/acceso/invitado" method="post" class="mt-4">
           <button type="submit" class="rounded-lg bg-[#D97706] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#B45309]">

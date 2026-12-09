@@ -26,6 +26,6 @@ router.post(
   AuthController.register,
 );
 
-router.get('/mi-perfil', requireRole('cliente'), AccountController.show);
+router.get('/mi-perfil', requireAuth, AccountController.show);
 
 module.exports = router;
