@@ -10,50 +10,74 @@
 </head>
 <body class="flex min-h-screen flex-col bg-yellow-50 text-stone-800">
   <%- include('partials/public-header') %>
-  <main class="mx-auto w-full max-w-4xl flex-1 px-4 py-10">
+
+  <section class="border-b border-yellow-200 bg-gradient-to-r from-amber-100 via-white to-amber-100 px-4 py-12">
+    <div class="mx-auto grid max-w-7xl items-center gap-8 md:grid-cols-2">
+      <div>
+        <% if (currentUser) { %>
+          <p class="inline-block rounded-full bg-white px-3 py-1 text-xs font-bold uppercase text-amber-800">Sesión iniciada · <%= currentUser.roleName %></p>
+          <h1 class="mt-3 text-4xl font-extrabold leading-tight text-amber-950">Hola, <%= currentUser.fullName %></h1>
+          <p class="mt-2 text-sm text-stone-600">Pan recién horneado todos los días. Explora nuestra variedad artesanal y haz tu pedido en línea.</p>
+        <% } else { %>
+          <p class="text-sm font-bold uppercase tracking-wide text-amber-800">Panadería Dulces Delicias</p>
+          <h1 class="mt-3 text-4xl font-extrabold leading-tight text-amber-950">Pan recién horneado todos los días</h1>
+          <p class="mt-2 text-sm text-stone-600">Explora nuestra variedad artesanal y haz tu pedido directamente en línea.</p>
+        <% } %>
+
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a href="/catalogo" class="rounded-lg bg-amber-600 px-5 py-2.5 text-sm font-bold text-white shadow hover:bg-amber-700">Ver catálogo</a>
+          <a href="/promociones" class="rounded-lg border border-amber-600 bg-white px-5 py-2.5 text-sm font-bold text-amber-700 hover:bg-amber-50">Promociones</a>
+          <% if (can('administrador')) { %>
+            <a href="/admin" class="rounded-lg border border-amber-600 bg-white px-5 py-2.5 text-sm font-bold text-amber-700 hover:bg-amber-50">Abrir dashboard</a>
+            <a href="/admin/personal" class="rounded-lg border border-amber-600 bg-white px-5 py-2.5 text-sm font-bold text-amber-700 hover:bg-amber-50">Gestionar usuarios</a>
+          <% } %>
+          <% if (can('empleado') || can('cocina') || can('repartidor') || can('administrador')) { %>
+            <a href="/admin/pedidos" class="rounded-lg border border-amber-600 bg-white px-5 py-2.5 text-sm font-bold text-amber-700 hover:bg-amber-50">Abrir pedidos</a>
+          <% } %>
+          <% if (can('cliente')) { %>
+            <a href="/mi-perfil" class="rounded-lg border border-amber-600 bg-white px-5 py-2.5 text-sm font-bold text-amber-700 hover:bg-amber-50">Mis pedidos</a>
+          <% } %>
+        </div>
+      </div>
+
+      <div class="overflow-hidden rounded-2xl border-2 border-yellow-200 bg-white p-2 shadow-sm">
+        <img
+          src="https://images.unsplash.com/photo-1509440159596-0249088772ff?q=80&w=800&auto=format&fit=crop"
+          alt="Pan artesanal recién horneado"
+          class="h-60 w-full rounded-xl object-cover"
+        >
+      </div>
+    </div>
+  </section>
+
+  <main class="mx-auto w-full max-w-7xl flex-1 px-4 py-10">
     <div class="mb-6">
       <%- include('partials/flash') %>
     </div>
 
-    <section class="rounded-2xl border border-yellow-200 bg-white p-7 shadow-sm">
-      <% if (currentUser) { %>
-        <p class="text-sm font-semibold uppercase tracking-wide text-amber-700">Sesión iniciada</p>
-        <h1 class="mt-2 text-3xl font-extrabold text-amber-950">Hola, <%= currentUser.fullName %></h1>
-        <p class="mt-2 text-stone-600">
-          Tu cuenta tiene el rol
-          <span class="rounded-full bg-amber-100 px-2 py-0.5 text-sm font-semibold text-amber-900"><%= currentUser.roleName %></span>.
-        </p>
-
-        <div class="mt-6 flex flex-wrap gap-3">
-          <% if (can('administrador')) { %>
-            <a href="/admin" class="rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700">Abrir dashboard</a>
-            <a href="/admin/personal" class="rounded-lg border border-amber-600 px-4 py-2 text-sm font-semibold text-amber-700 hover:bg-amber-50">Gestionar usuarios y roles</a>
-          <% } %>
-          <% if (can('empleado') || can('cocina') || can('repartidor') || can('administrador')) { %>
-            <a href="/admin/pedidos" class="rounded-lg border border-amber-600 px-4 py-2 text-sm font-semibold text-amber-700 hover:bg-amber-50">Abrir pedidos</a>
-          <% } %>
-          <% if (can('cliente')) { %>
-            <a href="/mi-perfil" class="rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700">Ver mi perfil</a>
-          <% } %>
-          <a href="/catalogo" class="rounded-lg border border-amber-600 px-4 py-2 text-sm font-semibold text-amber-700 hover:bg-amber-50">Ver catálogo</a>
-          <a href="/carrito" class="rounded-lg border border-amber-600 px-4 py-2 text-sm font-semibold text-amber-700 hover:bg-amber-50">Mi carrito</a>
-        </div>
-      <% } else { %>
-        <p class="text-sm font-semibold uppercase tracking-wide text-amber-700">Panadería Dulces Delicias</p>
-        <h1 class="mt-2 text-3xl font-extrabold text-amber-950">Compra como invitado o con tu cuenta</h1>
-        <p class="mt-3 max-w-2xl text-stone-600">
-          El catálogo, las promociones y el carrito son públicos. Inicia sesión para gestionar tu perfil y tus pedidos, o crea una cuenta nueva.
-        </p>
-        <div class="mt-6 flex flex-wrap gap-3">
-          <a href="/catalogo" class="rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700">Ver catálogo</a>
-          <a href="/categorias" class="rounded-lg border border-amber-600 px-4 py-2 text-sm font-semibold text-amber-700 hover:bg-amber-50">Categorías</a>
-          <a href="/promociones" class="rounded-lg border border-amber-600 px-4 py-2 text-sm font-semibold text-amber-700 hover:bg-amber-50">Promociones</a>
-          <a href="/iniciar-sesion" class="rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700">Iniciar sesión</a>
-          <a href="/crear-cuenta" class="rounded-lg border border-amber-600 px-4 py-2 text-sm font-semibold text-amber-700 hover:bg-amber-50">Crear cuenta</a>
-        </div>
-      <% } %>
+    <h2 class="mb-6 text-2xl font-bold text-amber-950">¿Qué se te antoja hoy?</h2>
+    <section class="grid grid-cols-2 gap-4 sm:grid-cols-4">
+      <a href="/categorias?categoria=Pan%20dulce" class="rounded-xl border border-yellow-200 bg-white p-5 text-center transition hover:border-amber-600">
+        <div class="mb-2 text-3xl" aria-hidden="true">🥐</div>
+        <h3 class="font-bold text-stone-800">Pan dulce</h3>
+      </a>
+      <a href="/categorias?categoria=Pan%20salado" class="rounded-xl border border-yellow-200 bg-white p-5 text-center transition hover:border-amber-600">
+        <div class="mb-2 text-3xl" aria-hidden="true">🥖</div>
+        <h3 class="font-bold text-stone-800">Pan salado</h3>
+      </a>
+      <a href="/categorias?categoria=Pasteles" class="rounded-xl border border-yellow-200 bg-white p-5 text-center transition hover:border-amber-600">
+        <div class="mb-2 text-3xl" aria-hidden="true">🍰</div>
+        <h3 class="font-bold text-stone-800">Repostería</h3>
+      </a>
+      <a href="/categorias?categoria=Bebidas" class="rounded-xl border border-yellow-200 bg-white p-5 text-center transition hover:border-amber-600">
+        <div class="mb-2 text-3xl" aria-hidden="true">☕</div>
+        <h3 class="font-bold text-stone-800">Bebidas</h3>
+      </a>
     </section>
   </main>
-  <footer class="border-t border-yellow-200 bg-yellow-50 p-4 text-center text-xs text-stone-500">Dulces Delicias</footer>
+
+  <footer class="border-t border-yellow-200 bg-yellow-50 p-4 text-center text-xs text-stone-500">
+    Panadería Dulces Delicias · Precios en MXN
+  </footer>
 </body>
 </html>

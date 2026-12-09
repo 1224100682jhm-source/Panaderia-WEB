@@ -270,6 +270,8 @@ test('Origin nulo sin token CSRF se rechaza sin modificar datos', async () => {
 
   const homeHtml = await (await client.get('/')).text();
   assert.match(homeHtml, /Iniciar sesión/);
+  assert.match(homeHtml, /Pan recién horneado todos los días/);
+  assert.match(homeHtml, /¿Qué se te antoja hoy\?/);
   assert.doesNotMatch(homeHtml, /Cliente Demo/);
 });
 
