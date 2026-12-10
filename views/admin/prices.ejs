@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Precios y promociones | Dulces Delicias</title>
+  <title>Precios | Dulces Delicias</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="/js/theme-config.js"></script>
   <link rel="stylesheet" href="/css/app.css">
@@ -15,8 +15,8 @@
     <div class="min-w-0 flex-1 lg:ml-64">
       <main class="mx-auto max-w-6xl space-y-6 p-4 py-8">
         <div>
-          <h1 class="text-3xl font-semibold text-amber-900">Precios y promociones</h1>
-          <p class="mt-1 text-sm text-stone-500">Ajusta el precio base y el descuento propio de cada producto. El precio final aplica el mayor descuento vigente, sin acumular promociones.</p>
+          <h1 class="text-3xl font-semibold text-amber-900">Precios</h1>
+          <p class="mt-1 text-sm text-stone-500">Ajusta el precio base y el descuento propio de cada producto.</p>
         </div>
 
         <%- include('../partials/flash') %>
@@ -37,7 +37,6 @@
                 <tr>
                   <th class="p-4 font-medium">Producto</th>
                   <th class="p-4 font-medium">Precio actual</th>
-                  <th class="p-4 font-medium">Promoción</th>
                   <th class="p-4 font-medium">Precio base</th>
                   <th class="p-4 font-medium">Descuento (%)</th>
                   <th class="p-4 font-medium"></th>
@@ -57,25 +56,18 @@
                       <% } %>
                     </td>
                     <td class="p-4">
-                      <% if (product.promotionName) { %>
-                        <span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-900"><%= product.promotionName %></span>
-                      <% } else { %>
-                        <span class="text-xs text-stone-400">Sin promoción vigente</span>
-                      <% } %>
+                      <label for="price-<%= product.id %>" class="sr-only">Precio base de <%= product.name %></label>
+                      <input form="price-form-<%= product.id %>" id="price-<%= product.id %>" name="basePrice" type="number" min="0" max="999999.99" step="0.01" value="<%= row.basePrice %>" required class="w-28 rounded border <%= rowErrors.basePrice ? 'border-red-400' : 'border-stone-300' %> p-2 text-sm focus:border-amber-500 focus:outline-none">
+                      <% if (rowErrors.basePrice) { %><p class="mt-1 max-w-[14rem] text-xs text-red-600"><%= rowErrors.basePrice %></p><% } %>
                     </td>
-                    <td class="p-4" colspan="3">
-                      <form action="/admin/precios/<%= product.id %>" method="post" class="flex flex-wrap items-start gap-2">
+                    <td class="p-4">
+                      <label for="discount-<%= product.id %>" class="sr-only">Descuento de <%= product.name %></label>
+                      <input form="price-form-<%= product.id %>" id="discount-<%= product.id %>" name="discountPercent" type="number" min="0" max="100" step="0.01" value="<%= row.discountPercent %>" required class="w-24 rounded border <%= rowErrors.discountPercent ? 'border-red-400' : 'border-stone-300' %> p-2 text-sm focus:border-amber-500 focus:outline-none">
+                      <% if (rowErrors.discountPercent) { %><p class="mt-1 max-w-[14rem] text-xs text-red-600"><%= rowErrors.discountPercent %></p><% } %>
+                    </td>
+                    <td class="p-4">
+                      <form id="price-form-<%= product.id %>" action="/admin/precios/<%= product.id %>" method="post">
                         <%- include('../partials/csrf.ejs') %>
-                        <div>
-                          <label for="price-<%= product.id %>" class="sr-only">Precio base de <%= product.name %></label>
-                          <input id="price-<%= product.id %>" name="basePrice" type="number" min="0" max="999999.99" step="0.01" value="<%= row.basePrice %>" required class="w-28 rounded border <%= rowErrors.basePrice ? 'border-red-400' : 'border-stone-300' %> p-2 text-sm focus:border-amber-500 focus:outline-none">
-                          <% if (rowErrors.basePrice) { %><p class="mt-1 max-w-[14rem] text-xs text-red-600"><%= rowErrors.basePrice %></p><% } %>
-                        </div>
-                        <div>
-                          <label for="discount-<%= product.id %>" class="sr-only">Descuento de <%= product.name %></label>
-                          <input id="discount-<%= product.id %>" name="discountPercent" type="number" min="0" max="100" step="0.01" value="<%= row.discountPercent %>" required class="w-24 rounded border <%= rowErrors.discountPercent ? 'border-red-400' : 'border-stone-300' %> p-2 text-sm focus:border-amber-500 focus:outline-none">
-                          <% if (rowErrors.discountPercent) { %><p class="mt-1 max-w-[14rem] text-xs text-red-600"><%= rowErrors.discountPercent %></p><% } %>
-                        </div>
                         <button type="submit" class="rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-700">Guardar</button>
                       </form>
                     </td>
@@ -86,48 +78,9 @@
           <% } %>
         </section>
 
-        <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-yellow-200 bg-white p-5">
-          <div>
-            <h2 class="text-xl font-semibold text-amber-900">Promociones</h2>
-            <p class="text-sm text-stone-500">Las promociones tienen vigencia y se aplican por producto o por categoría. Nunca se acumulan con el descuento propio.</p>
-          </div>
-          <a href="/admin/promociones" class="rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700">Administrar promociones</a>
-        </div>
-
-        <section class="overflow-x-auto rounded-xl border border-yellow-200 bg-white">
-          <% if (promotions.length === 0) { %>
-            <div class="p-6 text-center text-sm text-stone-500">Todavía no hay promociones registradas.</div>
-          <% } else { %>
-            <table class="w-full text-left text-sm">
-              <thead class="border-b border-yellow-200 text-stone-500">
-                <tr>
-                  <th class="p-4 font-medium">Promoción</th>
-                  <th class="p-4 font-medium">Objetivo</th>
-                  <th class="p-4 font-medium">Descuento</th>
-                  <th class="p-4 font-medium">Vigencia</th>
-                  <th class="p-4 font-medium">Estado</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-yellow-100">
-                <% promotions.forEach((promotion) => { const statusClass = promotion.status === 'active' ? 'bg-emerald-100 text-emerald-800' : promotion.status === 'scheduled' ? 'bg-sky-100 text-sky-800' : promotion.status === 'expired' ? 'bg-stone-200 text-stone-700' : 'bg-amber-100 text-amber-800'; %>
-                  <tr class="hover:bg-yellow-50">
-                    <td class="p-4 font-medium"><%= promotion.name %></td>
-                    <td class="p-4">
-                      <div><%= promotion.targetName %></div>
-                      <div class="text-xs text-stone-500"><%= promotion.targetType === 'producto' ? 'Producto' : 'Categoría' %></div>
-                    </td>
-                    <td class="p-4 font-semibold"><%= formatPercent(promotion.discountPercent) %></td>
-                    <td class="p-4 text-xs text-stone-600"><%= formatDateTime(promotion.startsAt) %><br>al <%= formatDateTime(promotion.endsAt) %></td>
-                    <td class="p-4"><span class="rounded-full px-3 py-1 text-xs font-semibold <%= statusClass %>"><%= promotion.statusLabel %></span></td>
-                  </tr>
-                <% }) %>
-              </tbody>
-            </table>
-          <% } %>
-        </section>
       </main>
       <footer class="border-t border-yellow-200 p-5 text-center text-xs text-stone-500">
-        Panel Administrativo · Precios y promociones · Dulces Delicias
+        Panel Administrativo · Precios · Dulces Delicias
       </footer>
     </div>
   </div>

@@ -4,22 +4,17 @@ const AdminCatalogService = require('../services/AdminCatalogService');
 const { collectErrors, hasErrors } = require('../utils/validation');
 const { isAppError } = require('../utils/errors');
 
-const TITLE = 'Precios y promociones';
+const TITLE = 'Precios';
 
 async function loadData() {
-  const [products, promotions] = await Promise.all([
-    AdminCatalogService.listPrices(),
-    AdminCatalogService.listPromotions({}),
-  ]);
-
-  return { products, promotions };
+  const products = await AdminCatalogService.listPrices();
+  return { products };
 }
 
-function renderPage(res, { status = 200, products, promotions, prices, errors = {}, formError = null }) {
+function renderPage(res, { status = 200, products, prices, errors = {}, formError = null }) {
   return res.status(status).render('admin/prices', {
     title: TITLE,
     products,
-    promotions,
     prices,
     errors,
     formError,
