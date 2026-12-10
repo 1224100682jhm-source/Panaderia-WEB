@@ -106,6 +106,28 @@ const categoryRules = [
     .withMessage('La descripción no debe superar 500 caracteres.'),
 ];
 
+const branchRules = [
+  body('name')
+    .exists({ checkFalsy: true })
+    .withMessage('El nombre de la sucursal es obligatorio.')
+    .bail()
+    .customSanitizer(collapseSpaces)
+    .isLength({ min: 2, max: 120 })
+    .withMessage('El nombre debe tener entre 2 y 120 caracteres.'),
+  body('address')
+    .exists({ checkFalsy: true })
+    .withMessage('La dirección es obligatoria.')
+    .bail()
+    .customSanitizer(collapseSpaces)
+    .isLength({ min: 5, max: 200 })
+    .withMessage('La dirección debe tener entre 5 y 200 caracteres.'),
+  body('phone')
+    .optional({ values: 'falsy' })
+    .customSanitizer((value) => String(value).replace(/\D/g, ''))
+    .isLength({ min: 8, max: 15 })
+    .withMessage('El teléfono debe tener entre 8 y 15 dígitos.'),
+];
+
 const priceRules = [
   body('basePrice')
     .exists({ checkFalsy: true })
@@ -257,6 +279,7 @@ const movementRules = [
 module.exports = {
   productRules,
   categoryRules,
+  branchRules,
   priceRules,
   promotionRules,
   ingredientCreateRules,

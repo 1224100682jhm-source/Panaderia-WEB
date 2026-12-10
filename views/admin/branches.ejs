@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sucursales | Dulces Delicias</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/js/theme-config.js"></script>
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body class="bg-yellow-50 text-stone-800">
+  <div class="min-h-screen lg:flex">
+    <%- include('../partials/staff-sidebar') %>
+
+    <div class="min-w-0 flex-1 lg:ml-64">
+      <main class="mx-auto max-w-6xl space-y-6 p-4 py-8">
+        <div>
+          <h1 class="text-3xl font-semibold text-amber-900">Sucursales</h1>
+          <p class="mt-1 text-sm text-stone-500">Crea, modifica, activa, desactiva o elimina sucursales y sus horarios de atención.</p>
+        </div>
+
+        <%- include('../partials/flash') %>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-semibold text-amber-900">Sucursales registradas</h2>
+            <p class="text-sm text-stone-500">Las sucursales activas pueden recibir pedidos de recogida.</p>
+          </div>
+          <a href="/admin/sucursales?nuevo=1#formulario" class="inline-block rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700">+ Nueva sucursal</a>
+        </div>
+
+        <section class="overflow-x-auto rounded-xl border border-yellow-200 bg-white">
+          <% if (branches.length === 0) { %>
+            <div class="p-8 text-center">
+              <p class="font-semibold text-stone-700">Aún no hay sucursales registradas.</p>
+              <p class="mt-1 text-sm text-stone-500">Crea la primera sucursal para habilitar recogidas.</p>
+              <a href="/admin/sucursales?nuevo=1#formulario" class="mt-4 inline-block rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700">Crear sucursal</a>
+            </div>
+          <% } else { %>
+            <table class="w-full text-left text-sm">
+              <thead class="border-b border-yellow-200 text-stone-500">
+                <tr>
+                  <th class="p-4 font-medium">Sucursal</th>
+                  <th class="p-4 font-medium">Dirección</th>
+                  <th class="p-4 font-medium">Teléfono</th>
+                  <th class="p-4 font-medium">Estado</th>
+                  <th class="p-4 font-medium">Acciones</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-yellow-100">
+                <% branches.forEach((branch) => { %>
+                  <tr class="align-top hover:bg-yellow-50">
+                    <td class="p-4">
+                      <div class="font-medium"><%= branch.name %></div>
+                      <div class="text-xs text-stone-400">#<%= branch.id %></div>
+                    </td>
+                    <td class="max-w-xs p-4"><%= branch.address %></td>
+                    <td class="p-4"><%= branch.phone || 'Sin teléfono' %></td>
+                    <td class="p-4">
+                      <span class="rounded-full px-3 py-1 text-xs font-semibold <%= branch.isActive ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800' %>"><%= branch.isActive ? 'Activa' : 'Inactiva' %></span>
+                    </td>
+                    <td class="p-4">
+                      <div class="flex flex-wrap gap-2">
+                        <a href="/admin/sucursales?editar=<%= branch.id %>#formulario" class="rounded-lg bg-indigo-700 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-800">Editar</a>
+                        <form action="/admin/sucursales/<%= branch.id %>/estado" method="post" data-confirm="¿Seguro que quieres <%= branch.isActive ? 'desactivar' : 'activar' %> la sucursal <%= branch.name %>?">
+                          <%- include('../partials/csrf.ejs') %>
+                          <button type="submit" class="rounded-lg px-3 py-2 text-sm font-semibold text-white <%= branch.isActive ? 'bg-amber-600 hover:bg-amber-700' : 'bg-emerald-600 hover:bg-emerald-700' %>"><%= branch.isActive ? 'Desactivar' : 'Activar' %></button>
+                        </form>
+                        <form action="/admin/sucursales/<%= branch.id %>/eliminar" method="post" data-confirm="¿Eliminar permanentemente la sucursal <%= branch.name %>?">
+                          <%- include('../partials/csrf.ejs') %>
+                          <button type="submit" class="rounded-lg bg-red-600 px-3 py-2 text-sm font-semibold text-white hover:bg-red-700">Eliminar</button>
+                        </form>
+                      </div>
+                    </td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          <% } %>
+        </section>
+
+        <% if (form.open) { %>
+          <section id="formulario" class="rounded-xl border border-amber-300 bg-white p-6">
+            <div class="mb-5 flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 class="text-xl font-semibold text-amber-900"><%= form.mode === 'edit' ? 'Editar sucursal' : 'Nueva sucursal' %></h2>
+                <p class="text-sm text-stone-500">Define los datos de contacto y los horarios disponibles para recogida.</p>
+              </div>
+              <a href="/admin/sucursales" class="rounded-lg border border-yellow-300 px-3 py-2 text-sm font-semibold text-amber-900 hover:bg-yellow-50">Cerrar</a>
+            </div>
+
+            <form action="<%= form.mode === 'edit' ? `/admin/sucursales/${form.editingBranch.id}` : '/admin/sucursales' %>" method="post" class="space-y-5">
+              <%- include('../partials/csrf.ejs') %>
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label for="branch-name" class="mb-1 block text-sm font-medium text-stone-700">Nombre</label>
+                  <input id="branch-name" name="name" type="text" value="<%= form.values.name %>" required class="w-full rounded-lg border <%= form.errors.name ? 'border-red-400' : 'border-stone-300' %> px-3 py-2.5 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+                  <% if (form.errors.name) { %><p class="mt-1 text-xs text-red-600"><%= form.errors.name %></p><% } %>
+                </div>
+                <div>
+                  <label for="branch-phone" class="mb-1 block text-sm font-medium text-stone-700">Teléfono</label>
+                  <input id="branch-phone" name="phone" type="tel" value="<%= form.values.phone %>" class="w-full rounded-lg border <%= form.errors.phone ? 'border-red-400' : 'border-stone-300' %> px-3 py-2.5 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+                  <% if (form.errors.phone) { %><p class="mt-1 text-xs text-red-600"><%= form.errors.phone %></p><% } %>
+                </div>
+                <div class="sm:col-span-2">
+                  <label for="branch-address" class="mb-1 block text-sm font-medium text-stone-700">Dirección</label>
+                  <input id="branch-address" name="address" type="text" value="<%= form.values.address %>" required class="w-full rounded-lg border <%= form.errors.address ? 'border-red-400' : 'border-stone-300' %> px-3 py-2.5 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+                  <% if (form.errors.address) { %><p class="mt-1 text-xs text-red-600"><%= form.errors.address %></p><% } %>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="mb-3 text-sm font-semibold text-stone-700">Horarios de atención</h3>
+                <% if (form.errors.schedule) { %><p class="mb-2 text-xs text-red-600"><%= form.errors.schedule %></p><% } %>
+                <div class="grid gap-3 sm:grid-cols-2">
+                  <% days.forEach(([key, label]) => { const day = form.values.schedule[key] || { open: '', close: '' }; %>
+                    <fieldset class="rounded-lg border border-yellow-200 p-3">
+                      <legend class="px-1 text-sm font-semibold text-amber-900"><%= label %></legend>
+                      <div class="grid grid-cols-2 gap-2">
+                        <div>
+                          <label for="<%= key %>-open" class="mb-1 block text-xs text-stone-500">Apertura</label>
+                          <input id="<%= key %>-open" name="schedule_<%= key %>_open" type="time" value="<%= day.open %>" class="w-full rounded border border-stone-300 px-2 py-2 text-sm">
+                        </div>
+                        <div>
+                          <label for="<%= key %>-close" class="mb-1 block text-xs text-stone-500">Cierre</label>
+                          <input id="<%= key %>-close" name="schedule_<%= key %>_close" type="time" value="<%= day.close %>" class="w-full rounded border border-stone-300 px-2 py-2 text-sm">
+                        </div>
+                      </div>
+                      <% if (form.errors[`schedule_${key}`]) { %><p class="mt-2 text-xs text-red-600"><%= form.errors[`schedule_${key}`] %></p><% } %>
+                    </fieldset>
+                  <% }) %>
+                </div>
+              </div>
+
+              <% if (form.mode === 'create') { %>
+                <label class="flex items-center gap-2 text-sm text-stone-700">
+                  <input name="isActive" type="checkbox" checked class="h-4 w-4 rounded border-stone-300 text-amber-600">
+                  Sucursal activa
+                </label>
+              <% } else { %>
+                <input type="hidden" name="isActive" value="<%= form.values.isActive ? 'true' : 'false' %>">
+              <% } %>
+
+              <div class="flex flex-wrap justify-end gap-2">
+                <a href="/admin/sucursales" class="rounded-lg border border-yellow-300 px-4 py-2 text-sm font-semibold text-amber-900 hover:bg-yellow-50">Cancelar</a>
+                <button type="submit" class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700"><%= form.mode === 'edit' ? 'Guardar cambios' : 'Crear sucursal' %></button>
+              </div>
+            </form>
+          </section>
+        <% } %>
+      </main>
+      <footer class="border-t border-yellow-200 p-5 text-center text-xs text-stone-500">
+        Panel Administrativo · Sucursales · Dulces Delicias
+      </footer>
+    </div>
+  </div>
+  <script src="/js/confirm.js"></script>
+</body>
+</html>
