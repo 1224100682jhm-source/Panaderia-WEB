@@ -226,7 +226,10 @@ function scheduleSummary(schedule) {
     'saturday',
     'sunday',
   ];
-  const configs = days.map((day) => schedule && schedule[day]);
+  const configs = days.map((day) => {
+    const config = schedule && schedule[day];
+    return config && config.open && config.close ? config : null;
+  });
   const first = configs[0];
   const weekdaysMatch =
     first &&

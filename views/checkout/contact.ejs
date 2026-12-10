@@ -135,10 +135,11 @@
               <% if (errors.horario) { %><p class="mt-1 text-xs text-red-600"><%= errors.horario %></p><% } %>
             </div>
           </div>
-          <div class="mt-4 rounded-lg border border-yellow-200 bg-amber-100/60 p-3 text-xs text-amber-800">
-            <p class="font-semibold"><%= selectedBranch.name %></p>
-            <p><%= selectedBranch.address %></p>
-            <p><%= selectedBranch.scheduleSummary %></p>
+          <div class="mt-4 rounded-lg border border-yellow-200 bg-amber-100/60 p-3 text-xs text-amber-800" data-pickup-info>
+            <p class="font-semibold" data-pickup-name><%= selectedBranch.name %></p>
+            <p data-pickup-address><%= selectedBranch.address %></p>
+            <p data-pickup-phone><%= selectedBranch.phone ? `Tel. ${selectedBranch.phone}` : '' %></p>
+            <p data-pickup-schedule><%= selectedBranch.scheduleSummary %></p>
             <p class="mt-1">Presenta tu folio al recoger. El pago con terminal física solo se ofrece para recogida.</p>
           </div>
         <% } %>

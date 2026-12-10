@@ -49,6 +49,7 @@ function setupDeliveryToggle() {
 function setupPickup() {
   const branchSelect = document.querySelector('[data-branch-select]');
   const slotSelect = document.querySelector('[data-slot-select]');
+  const pickupInfo = document.querySelector('[data-pickup-info]');
   const branches = readBranches();
 
   if (!branchSelect || !slotSelect || !branches.length) {
@@ -66,6 +67,27 @@ function setupPickup() {
       return;
     }
 
+    const name = pickupInfo
+      ? pickupInfo.querySelector('[data-pickup-name]')
+      : null;
+    const address = pickupInfo
+      ? pickupInfo.querySelector('[data-pickup-address]')
+      : null;
+    const phone = pickupInfo
+      ? pickupInfo.querySelector('[data-pickup-phone]')
+      : null;
+    const schedule = pickupInfo
+      ? pickupInfo.querySelector('[data-pickup-schedule]')
+      : null;
+
+    if (name) name.textContent = branch.name;
+    if (address) address.textContent = branch.address;
+    if (phone) {
+      phone.textContent = branch.phone ? `Tel. ${branch.phone}` : '';
+      phone.classList.toggle('hidden', !branch.phone);
+    }
+    if (schedule) schedule.textContent = branch.scheduleSummary;
+
     branch.slots.forEach((slot) => {
       const option = document.createElement('option');
       option.value = slot.value;
@@ -79,6 +101,7 @@ function setupPickup() {
   };
 
   branchSelect.addEventListener('change', renderSlots);
+  renderSlots();
 }
 
 function setupPaymentToggle() {
