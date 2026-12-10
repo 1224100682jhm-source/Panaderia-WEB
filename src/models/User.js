@@ -148,6 +148,18 @@ async function update({
   return findByIdWithRole(id);
 }
 
+async function updateProfile({ id, fullName, phone }) {
+  await query(
+    `UPDATE users
+        SET full_name = $2,
+            phone = $3
+      WHERE id = $1`,
+    [id, fullName, phone],
+  );
+
+  return findByIdWithRole(id);
+}
+
 async function setActive(id, isActive) {
   await query('UPDATE users SET is_active = $2 WHERE id = $1', [id, isActive]);
   return findByIdWithRole(id);
@@ -200,6 +212,7 @@ module.exports = {
   listStaff,
   create,
   update,
+  updateProfile,
   setActive,
   countActiveAdmins,
   listActiveCouriers,

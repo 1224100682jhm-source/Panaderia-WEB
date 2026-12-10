@@ -184,6 +184,30 @@ async function update({
   }
 }
 
+async function updateOwnProfile({ id, fullName, phone }) {
+  const existing = await User.findByIdWithRole(id);
+
+  if (!existing || existing.role_slug !== 'cliente') {
+    throw new AppError('PROFILE_NOT_FOUND', 'La cuenta no existe.', {
+      status: 404,
+    });
+  }
+
+  const user = await User.updateProfile({
+    id,
+    fullName: collapseSpaces(fullName),
+    phone: normalizePhone(phone),
+  });
+
+  if (!user) {
+    throw new AppError('PROFILE_NOT_FOUND', 'La cuenta no existe.', {
+      status: 404,
+    });
+  }
+
+  return toPublicUser(user);
+}
+
 async function toggle({ id, actorId }) {
   assertValidId(id);
   const existing = await User.findByIdWithRole(id);
@@ -224,5 +248,6 @@ module.exports = {
   getById,
   create,
   update,
+  updateOwnProfile,
   toggle,
 };

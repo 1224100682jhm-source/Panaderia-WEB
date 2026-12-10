@@ -431,6 +431,29 @@ test('El registro de cliente guarda hash y normaliza los datos', async () => {
   assert.match(stored.rows[0].password_hash, /^\$2[aby]\$/);
   assert.notEqual(stored.rows[0].password_hash, 'cliente_dev_123');
 
+  const updateResponse = await client.post('/mi-perfil', {
+    name: '  Cliente   Actualizado ',
+    phone: '418-765-4321',
+  });
+  assert.equal(updateResponse.status, 302);
+  assert.equal(updateResponse.headers.get('location'), '/mi-perfil');
+
+  const updatedProfile = await client.get('/mi-perfil');
+  assert.equal(updatedProfile.status, 200);
+  const updatedProfileHtml = await updatedProfile.text();
+  assert.ok(updatedProfileHtml.includes('value="Cliente Actualizado"'));
+  assert.ok(updatedProfileHtml.includes('value="4187654321"'));
+  assert.ok(updatedProfileHtml.includes(email.toLowerCase()));
+
+  const invalidProfileUpdate = await client.post('/mi-perfil', {
+    name: 'A',
+    phone: '12',
+  });
+  assert.equal(invalidProfileUpdate.status, 400);
+  const invalidProfileHtml = await invalidProfileUpdate.text();
+  assert.ok(invalidProfileHtml.includes('El nombre debe tener entre 2 y 100 caracteres.'));
+  assert.ok(invalidProfileHtml.includes('El teléfono debe tener entre 8 y 15 dígitos.'));
+
   const invalid = new HttpClient();
   const invalidResponse = await invalid.post('/crear-cuenta', {
     name: 'A',
