@@ -704,3 +704,63 @@ test('Un cliente registrado conserva su pedido y puede abrir el ticket sin token
   );
   assert.equal(forbidden.status, 404);
 });
+
+test('Un administrador solo puede comprar como invitado y el pedido queda sin cuenta asociada', async () => {
+  const client = new HttpClient();
+  const email = `${EMAIL_PREFIX}-admin-guest@example.com`;
+
+  const login = await client.post('/iniciar-sesion', {
+    email: 'admin@panaderia.local',
+    password: DEMO_PASSWORD,
+  });
+  assert.equal(login.status, 302);
+
+  await addToCart(client, 'PD-001', 1);
+
+  const cart = await client.get('/carrito');
+  const cartHtml = await cart.text();
+  assert.ok(cartHtml.includes('No puedes comprar como administrador.'));
+  assert.ok(cartHtml.includes('Continuar como invitado'));
+  assert.ok(cartHtml.includes('action="/checkout/acceso/invitado"'));
+
+  const blocked = await client.get('/checkout/contacto');
+  assert.equal(blocked.status, 302);
+  assert.equal(blocked.headers.get('location'), '/carrito');
+
+  const blockedPayment = await client.get('/checkout/pago');
+  assert.equal(blockedPayment.status, 302);
+  assert.equal(blockedPayment.headers.get('location'), '/carrito');
+
+  const guest = await client.post('/checkout/acceso/invitado');
+  assert.equal(guest.status, 302);
+  assert.equal(guest.headers.get('location'), '/checkout/contacto');
+
+  const contactPage = await client.get('/checkout/contacto');
+  assert.equal(contactPage.status, 200);
+  const contactHtml = await contactPage.text();
+  assert.match(contactHtml, /id="nombre"[^>]*value=""/);
+  assert.match(contactHtml, /id="correo"[^>]*value=""/);
+  assert.match(contactHtml, /id="telefono"[^>]*value=""/);
+
+  const saved = await saveContact(client, contactFor({ correo: email }));
+  assert.equal(saved.status, 302);
+
+  const payment = await openPayment(client);
+  const created = await client.post(
+    '/checkout/pago',
+    paymentBody(payment.submissionId),
+  );
+  assert.equal(created.status, 302);
+  const confirmation = confirmationFrom(created.headers.get('location'));
+  assert.ok(confirmation.token);
+
+  const stored = await query(
+    `SELECT o.user_id, o.customer_email
+       FROM orders o
+      WHERE o.folio = $1`,
+    [confirmation.folio],
+  );
+  assert.equal(stored.rowCount, 1);
+  assert.equal(stored.rows[0].user_id, null);
+  assert.equal(stored.rows[0].customer_email, email);
+});

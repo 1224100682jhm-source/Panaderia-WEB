@@ -123,12 +123,25 @@
           </p>
         <% } %>
 
+        <% if (adminCheckout) { %>
+          <p role="status" class="mt-3 rounded-lg border border-amber-300 bg-amber-100 p-3 text-sm text-amber-950">
+            No puedes comprar como administrador. Si continúas como invitado, ingresa tu correo personal; el pedido no se asociará a esta cuenta.
+          </p>
+        <% } %>
+
         <div class="mt-4 text-right">
           <% if (summary.hasUnavailable) { %>
             <span class="inline-block cursor-not-allowed rounded-lg bg-stone-300 px-6 py-3 text-xs font-bold text-stone-600" aria-disabled="true">
               Proceder al checkout
             </span>
             <p class="mt-2 text-xs text-stone-500">Quita los productos agotados para continuar.</p>
+          <% } else if (adminCheckout) { %>
+            <form action="/checkout/acceso/invitado" method="post">
+              <%- include('../partials/csrf.ejs') %>
+              <button type="submit" class="rounded-lg bg-amber-600 px-6 py-3 text-xs font-bold text-white hover:bg-amber-700">
+                Continuar como invitado
+              </button>
+            </form>
           <% } else { %>
             <a href="/checkout/acceso" class="inline-block rounded-lg bg-amber-600 px-6 py-3 text-xs font-bold text-white hover:bg-amber-700">
               Proceder al checkout

@@ -5,6 +5,27 @@ const CartService = require('../services/CartService');
 const { collectErrors, hasErrors } = require('../utils/validation');
 const { isAppError } = require('../utils/errors');
 
+function isAdmin(req) {
+  return req.currentUser?.role === 'administrador';
+}
+
+function checkoutUser(req) {
+  return isAdmin(req) ? null : req.currentUser || null;
+}
+
+function ensureAdminGuestCheckout(req, res) {
+  if (!isAdmin(req) || req.session.checkoutAsGuest === true) {
+    return true;
+  }
+
+  req.flash(
+    'warning',
+    'No puedes comprar como administrador. Continúa como invitado desde el carrito.',
+  );
+  res.redirect('/carrito');
+  return false;
+}
+
 function viewer(req) {
   return {
     user: req.currentUser || null,
@@ -67,7 +88,7 @@ async function loadContactScreen(req, { status = 200, errors = {}, values } = {}
     values ||
     CheckoutService.contactValues(
       req.session,
-      req.currentUser || null,
+      checkoutUser(req),
       pickupOptions,
     );
 
@@ -95,6 +116,18 @@ async function showAccess(req, res, next) {
       return res.redirect('/carrito');
     }
 
+    if (isAdmin(req)) {
+      if (req.session.checkoutAsGuest === true) {
+        return res.redirect('/checkout/contacto');
+      }
+
+      req.flash(
+        'warning',
+        'No puedes comprar como administrador. Continúa como invitado desde el carrito.',
+      );
+      return res.redirect('/carrito');
+    }
+
     if (req.currentUser) {
       return res.redirect('/checkout/contacto');
     }
@@ -117,6 +150,11 @@ async function continueAsGuest(req, res, next) {
       return res.redirect('/carrito');
     }
 
+    if (isAdmin(req)) {
+      req.session.checkoutAsGuest = true;
+      delete req.session.checkout;
+    }
+
     return res.redirect('/checkout/contacto');
   } catch (error) {
     return next(error);
@@ -124,6 +162,10 @@ async function continueAsGuest(req, res, next) {
 }
 
 async function showContact(req, res, next) {
+  if (!ensureAdminGuestCheckout(req, res)) {
+    return;
+  }
+
   try {
     const screen = await loadContactScreen(req);
 
@@ -138,6 +180,10 @@ async function showContact(req, res, next) {
 }
 
 async function saveContact(req, res, next) {
+  if (!ensureAdminGuestCheckout(req, res)) {
+    return;
+  }
+
   const errors = collectErrors(req);
   const values = contactValuesFromBody(req.body);
 
@@ -199,7 +245,7 @@ async function renderPayment(
   try {
     context = await CheckoutService.paymentContext(
       req.session,
-      req.currentUser || null,
+      checkoutUser(req),
     );
   } catch (error) {
     if (
@@ -242,6 +288,10 @@ async function renderPayment(
 }
 
 async function showPayment(req, res, next) {
+  if (!ensureAdminGuestCheckout(req, res)) {
+    return;
+  }
+
   try {
     return await renderPayment(req, res);
   } catch (error) {
@@ -250,6 +300,10 @@ async function showPayment(req, res, next) {
 }
 
 async function createOrder(req, res, next) {
+  if (!ensureAdminGuestCheckout(req, res)) {
+    return;
+  }
+
   const errors = collectErrors(req);
   const values = paymentValues(req.body);
 
@@ -264,7 +318,7 @@ async function createOrder(req, res, next) {
   try {
     const result = await CheckoutService.createOrder({
       session: req.session,
-      user: req.currentUser || null,
+      user: checkoutUser(req),
       method: req.body.metodo,
       reference: req.body.referencia || '',
       submissionId: req.body.submissionId || '',
@@ -277,9 +331,13 @@ async function createOrder(req, res, next) {
         : `Pedido ${result.folio} creado. Revisa tu ticket y conserva el folio.`,
     );
 
-    const tokenQuery = req.currentUser
+    const tokenQuery = checkoutUser(req)
       ? ''
       : `?token=${encodeURIComponent(result.token)}`;
+
+    if (isAdmin(req)) {
+      delete req.session.checkoutAsGuest;
+    }
 
     return res.redirect(
       `/checkout/confirmacion/${encodeURIComponent(result.folio)}${tokenQuery}`,

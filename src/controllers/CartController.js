@@ -18,6 +18,7 @@ async function show(req, res, next) {
     return res.render('checkout/cart', {
       title: 'Tu carrito',
       summary,
+      adminCheckout: req.currentUser?.role === 'administrador',
     });
   } catch (error) {
     return next(error);
