@@ -6,6 +6,7 @@
   <title><%= title %> | Dulces Delicias</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="/js/theme-config.js"></script>
+  <script src="/js/profile-tabs.js" defer></script>
   <link rel="stylesheet" href="/css/app.css">
 </head>
 <body class="flex min-h-screen flex-col bg-yellow-50 text-stone-800">
@@ -14,9 +15,13 @@
     <div class="mb-6">
       <h1 class="text-3xl font-extrabold text-amber-950">Mi perfil</h1>
       <p class="mt-1 text-sm text-stone-500">Consulta los datos de tu cuenta registrada.</p>
-      <nav class="mt-4 flex flex-wrap gap-2 text-sm" aria-label="Secciones del perfil">
-        <a href="#datos-cuenta" class="rounded-lg border border-yellow-300 bg-white px-3 py-2 font-semibold text-amber-800 hover:bg-amber-50">Datos de la cuenta</a>
-        <a href="#mis-pedidos" class="rounded-lg border border-yellow-300 bg-white px-3 py-2 font-semibold text-amber-800 hover:bg-amber-50">Mis pedidos</a>
+      <nav class="mt-4 flex flex-wrap gap-2 text-sm" role="tablist" aria-label="Secciones de tu cuenta">
+        <button id="tab-datos-cuenta" type="button" role="tab" aria-selected="true" aria-controls="datos-cuenta" tabindex="0" data-profile-tab class="rounded-lg border border-amber-600 bg-amber-100 px-3 py-2 font-semibold text-amber-900 hover:bg-amber-50">
+          Mi perfil
+        </button>
+        <button id="tab-mis-pedidos" type="button" role="tab" aria-selected="false" aria-controls="mis-pedidos" tabindex="-1" data-profile-tab class="rounded-lg border border-yellow-300 bg-white px-3 py-2 font-semibold text-amber-800 hover:bg-amber-50">
+          Mis pedidos
+        </button>
       </nav>
     </div>
 
@@ -24,7 +29,7 @@
       <%- include('../partials/flash') %>
     </div>
 
-    <section id="datos-cuenta" class="scroll-mt-24 rounded-2xl border border-yellow-200 bg-white p-6 shadow-sm">
+    <section id="datos-cuenta" role="tabpanel" aria-labelledby="tab-datos-cuenta" tabindex="0" class="rounded-2xl border border-yellow-200 bg-white p-6 shadow-sm">
       <div class="mb-5 flex items-center gap-4">
         <div class="grid h-16 w-16 place-items-center rounded-full bg-amber-100 text-2xl" aria-hidden="true">👤</div>
         <div class="min-w-0">
@@ -47,52 +52,52 @@
           <dd class="mt-1 font-medium text-stone-800"><%= currentUser.phone %></dd>
         </div>
       </dl>
+    </section>
 
-      <div id="mis-pedidos" class="mt-6 scroll-mt-24 border-t border-yellow-200 pt-5">
-        <h2 class="text-lg font-bold text-amber-950">Mis pedidos</h2>
-        <% if (!orders.length) { %>
-          <p class="mt-2 rounded-xl bg-stone-50 p-5 text-sm text-stone-500">Aún no hay pedidos asociados a esta cuenta.</p>
-        <% } else { %>
-          <div class="mt-4 overflow-x-auto rounded-lg">
-            <table class="w-full min-w-[42rem] text-left text-sm">
-              <thead class="bg-stone-100 text-xs uppercase tracking-wide text-stone-700">
-                <tr>
-                  <th class="p-3">Pedido</th>
-                  <th class="p-3">Fecha</th>
-                  <th class="p-3">Entrega</th>
-                  <th class="p-3">Estado</th>
-                  <th class="p-3">Pago</th>
-                  <th class="p-3 text-right">Total</th>
-                  <th class="p-3">Detalle</th>
+    <section id="mis-pedidos" role="tabpanel" aria-labelledby="tab-mis-pedidos" tabindex="0" hidden class="rounded-2xl border border-yellow-200 bg-white p-6 shadow-sm">
+      <h2 class="text-lg font-bold text-amber-950">Mis pedidos</h2>
+      <% if (!orders.length) { %>
+        <p class="mt-4 rounded-xl bg-stone-50 p-5 text-sm text-stone-500">Aún no hay pedidos asociados a esta cuenta.</p>
+      <% } else { %>
+        <div class="mt-4 overflow-x-auto rounded-lg">
+          <table class="w-full min-w-[42rem] text-left text-sm">
+            <thead class="bg-stone-100 text-xs uppercase tracking-wide text-stone-700">
+              <tr>
+                <th class="p-3">Pedido</th>
+                <th class="p-3">Fecha</th>
+                <th class="p-3">Entrega</th>
+                <th class="p-3">Estado</th>
+                <th class="p-3">Pago</th>
+                <th class="p-3 text-right">Total</th>
+                <th class="p-3">Detalle</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% orders.forEach((order) => { %>
+                <tr class="border-t border-yellow-200 hover:bg-amber-50">
+                  <td class="p-3 font-semibold text-stone-900">
+                    <%= order.folio %>
+                    <span class="mt-1 block text-xs font-normal text-stone-600"><%= order.itemCount %> <%= order.itemCount === 1 ? 'producto' : 'productos' %></span>
+                  </td>
+                  <td class="p-3"><%= formatDateTime(order.createdAt) %></td>
+                  <td class="p-3"><%= order.deliveryTypeLabel %></td>
+                  <td class="p-3"><span class="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-950"><%= order.statusLabel %></span></td>
+                  <td class="p-3">
+                    <%= order.paymentStatusLabel %>
+                    <% if (order.paymentMethodLabel) { %>
+                      <span class="mt-1 block text-xs text-stone-600"><%= order.paymentMethodLabel %></span>
+                    <% } %>
+                  </td>
+                  <td class="p-3 text-right font-semibold"><%= formatMoney(order.total) %></td>
+                  <td class="p-3">
+                    <a href="/checkout/confirmacion/<%= encodeURIComponent(order.folio) %>" class="font-semibold text-amber-800 underline">Ver detalle</a>
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                <% orders.forEach((order) => { %>
-                  <tr class="border-t border-yellow-200 hover:bg-amber-50">
-                    <td class="p-3 font-semibold text-stone-900">
-                      <%= order.folio %>
-                      <span class="mt-1 block text-xs font-normal text-stone-600"><%= order.itemCount %> <%= order.itemCount === 1 ? 'producto' : 'productos' %></span>
-                    </td>
-                    <td class="p-3"><%= formatDateTime(order.createdAt) %></td>
-                    <td class="p-3"><%= order.deliveryTypeLabel %></td>
-                    <td class="p-3"><span class="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-950"><%= order.statusLabel %></span></td>
-                    <td class="p-3">
-                      <%= order.paymentStatusLabel %>
-                      <% if (order.paymentMethodLabel) { %>
-                        <span class="mt-1 block text-xs text-stone-600"><%= order.paymentMethodLabel %></span>
-                      <% } %>
-                    </td>
-                    <td class="p-3 text-right font-semibold"><%= formatMoney(order.total) %></td>
-                    <td class="p-3">
-                      <a href="/checkout/confirmacion/<%= encodeURIComponent(order.folio) %>" class="font-semibold text-amber-800 underline">Ver detalle</a>
-                    </td>
-                  </tr>
-                <% }) %>
-              </tbody>
-            </table>
-          </div>
-        <% } %>
-      </div>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
     </section>
   </main>
   <footer class="border-t border-yellow-200 bg-yellow-50 p-4 text-center text-xs text-stone-500">Dulces Delicias</footer>

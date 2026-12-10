@@ -235,6 +235,11 @@ test('Cada rol inicia sesión, conserva la sesión y solo entra donde puede', as
       const profileHtml = await profile.text();
       assert.ok(profileHtml.includes(account.name));
       assert.doesNotMatch(profileHtml, /<dt[^>]*>Rol<\/dt>/);
+      assert.ok(profileHtml.includes('role="tablist"'));
+      assert.ok(profileHtml.includes('aria-controls="datos-cuenta"'));
+      assert.ok(profileHtml.includes('aria-controls="mis-pedidos"'));
+      const tabsScript = await client.get('/js/profile-tabs.js');
+      assert.equal(tabsScript.status, 200);
     } else {
       assert.equal(profile.status, 403);
     }
