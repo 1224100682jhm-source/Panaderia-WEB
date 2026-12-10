@@ -40,6 +40,53 @@ function renderNotFound(res) {
   });
 }
 
+function renderGuestLookupConfirmation(res, data) {
+  return res
+    .set('Cache-Control', 'no-store')
+    .render('checkout/confirmation', {
+      title: `Pedido ${data.order.folio}`,
+      ...data,
+    });
+}
+
+function showGuestOrderLookup(req, res) {
+  return res.render('checkout/lookup', {
+    title: 'Consultar pedido',
+  });
+}
+
+async function lookupGuestOrder(req, res, next) {
+  const errors = collectErrors(req);
+
+  if (hasErrors(errors)) {
+    req.flash(
+      'error',
+      'No encontramos un pedido con esos datos. Verifica el folio y el token.',
+    );
+    return res.redirect('/consultar-pedido');
+  }
+
+  try {
+    const data = await CheckoutService.getConfirmationData(req.body.folio, {
+      user: null,
+      token: req.body.token,
+      session: null,
+    });
+
+    if (!data) {
+      req.flash(
+        'error',
+        'No encontramos un pedido con esos datos. Verifica el folio y el token.',
+      );
+      return res.redirect('/consultar-pedido');
+    }
+
+    return renderGuestLookupConfirmation(res, data);
+  } catch (error) {
+    return next(error);
+  }
+}
+
 function paymentValues(body = {}) {
   return {
     metodo: typeof body.metodo === 'string' ? body.metodo : 'transferencia',
@@ -410,6 +457,8 @@ async function showConfirmation(req, res, next) {
 }
 
 module.exports = {
+  showGuestOrderLookup,
+  lookupGuestOrder,
   showAccess,
   continueAsGuest,
   showContact,

@@ -48,4 +48,19 @@ const checkoutLimiter = rateLimit({
   ),
 });
 
-module.exports = { loginLimiter, registerLimiter, checkoutLimiter };
+const guestOrderLookupLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: isDevelopment ? 60 : 10,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  handler: limitHandler(
+    'Demasiados intentos de consulta. Espera unos minutos e inténtalo de nuevo.',
+  ),
+});
+
+module.exports = {
+  loginLimiter,
+  registerLimiter,
+  checkoutLimiter,
+  guestOrderLookupLimiter,
+};

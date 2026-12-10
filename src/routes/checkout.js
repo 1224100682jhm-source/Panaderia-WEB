@@ -6,10 +6,22 @@ const TicketController = require('../controllers/TicketController');
 const {
   checkoutContactRules,
   checkoutPaymentRules,
+  guestOrderLookupRules,
 } = require('../validators/checkout');
-const { checkoutLimiter } = require('../middlewares/rateLimit');
+const {
+  checkoutLimiter,
+  guestOrderLookupLimiter,
+} = require('../middlewares/rateLimit');
 
 const router = express.Router();
+
+router.get('/consultar-pedido', CheckoutController.showGuestOrderLookup);
+router.post(
+  '/consultar-pedido',
+  guestOrderLookupLimiter,
+  guestOrderLookupRules,
+  CheckoutController.lookupGuestOrder,
+);
 
 router.get('/checkout/acceso', CheckoutController.showAccess);
 router.post('/checkout/acceso/invitado', CheckoutController.continueAsGuest);

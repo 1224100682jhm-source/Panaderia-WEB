@@ -12,8 +12,10 @@ producto y el carrito de sesión en `/catalogo`, `/categorias`,
 `/promociones`, `/producto/:id` y `/carrito`. La sesión 05 agregó el checkout
 para invitados y clientes, la creación transaccional del pedido, la confirmación
 y el ticket imprimible en `/checkout/acceso`, `/checkout/contacto`,
-`/checkout/pago`, `/checkout/confirmacion/:folio` y `/ticket/:folio`. La sesión
-06 agregó la operación interna de pedidos en `/admin/pedidos`: consulta de
+`/checkout/pago`, `/checkout/confirmacion/:folio` y `/ticket/:folio`. También se
+añadió la consulta pública de pedidos de invitado en `/consultar-pedido`, que
+requiere folio y token. La sesión 06 agregó la operación interna de pedidos en
+`/admin/pedidos`: consulta de
 pedidos activos, validación manual de pagos, asignación de repartidor,
 transiciones de preparación/entrega, descuento transaccional de stock al aceptar
 e historial de cambios. La sesión 07 agregó la administración del catálogo y del

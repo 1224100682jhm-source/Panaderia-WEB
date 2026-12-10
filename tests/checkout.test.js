@@ -285,6 +285,31 @@ test('El checkout exige un carrito con productos y no crea pedidos vacíos', asy
   assert.equal(contact.headers.get('location'), '/carrito');
 });
 
+test('La consulta de pedidos de invitado pide folio y token y se oculta del inicio con sesión', async () => {
+  const anonymous = new HttpClient();
+  const home = await anonymous.get('/');
+  const homeHtml = await home.text();
+  assert.ok(homeHtml.includes('href="/consultar-pedido"'));
+  assert.ok(homeHtml.includes('¿Ya hiciste un pedido?'));
+
+  const lookup = await anonymous.get('/consultar-pedido');
+  assert.equal(lookup.status, 200);
+  const lookupHtml = await lookup.text();
+  assert.ok(lookupHtml.includes('name="folio"'));
+  assert.ok(lookupHtml.includes('name="token"'));
+  assert.ok(lookupHtml.includes('action="/consultar-pedido"'));
+
+  const authenticated = new HttpClient();
+  const login = await authenticated.post('/iniciar-sesion', {
+    email: 'cliente@panaderia.local',
+    password: DEMO_PASSWORD,
+  });
+  assert.equal(login.status, 302);
+
+  const authenticatedHome = await authenticated.get('/');
+  assert.ok(!(await authenticatedHome.text()).includes('href="/consultar-pedido"'));
+});
+
 test('El formulario de contacto muestra los errores de datos obligatorios', async () => {
   const client = new HttpClient();
   await addToCart(client, 'PD-001', 1);
@@ -414,6 +439,30 @@ test('Un invitado paga por transferencia y recibe folio, ticket y un pedido úni
   assert.ok(confirmationHtml.includes('Concha de vainilla'));
   assert.ok(confirmationHtml.includes('$15.00'));
   assert.ok(confirmationHtml.includes('Envío a domicilio'));
+
+  const lookupClient = new HttpClient();
+  const lookup = await lookupClient.post('/consultar-pedido', {
+    folio: confirmation.folio,
+    token: confirmation.token,
+  });
+  assert.equal(lookup.status, 200);
+  const lookupHtml = await lookup.text();
+  assert.ok(lookupHtml.includes(confirmation.folio));
+  assert.ok(lookupHtml.includes('Estado del pedido'));
+  assert.ok(lookupHtml.includes('Token de consulta para invitado'));
+
+  const invalidLookup = await lookupClient.post('/consultar-pedido', {
+    folio: confirmation.folio,
+    token: '0'.repeat(64),
+  });
+  assert.equal(invalidLookup.status, 302);
+  assert.equal(invalidLookup.headers.get('location'), '/consultar-pedido');
+  const lookupError = await lookupClient.get('/consultar-pedido');
+  assert.ok(
+    (await lookupError.text()).includes(
+      'No encontramos un pedido con esos datos.',
+    ),
+  );
 
   const stored = await query(
     `SELECT o.*, p.method, p.status AS payment_status, p.amount,

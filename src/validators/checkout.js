@@ -127,7 +127,32 @@ const checkoutPaymentRules = [
     .withMessage('El identificador de envío no es válido.'),
 ];
 
+const guestOrderLookupRules = [
+  body('folio')
+    .exists({ checkFalsy: true })
+    .withMessage('Ingresa el folio del pedido.')
+    .bail()
+    .isString()
+    .withMessage('El folio del pedido no es válido.')
+    .bail()
+    .trim()
+    .isLength({ max: 32 })
+    .withMessage('El folio del pedido no es válido.'),
+  body('token')
+    .exists({ checkFalsy: true })
+    .withMessage('Ingresa el token de consulta.')
+    .bail()
+    .isString()
+    .withMessage('El token de consulta no es válido.')
+    .bail()
+    .trim()
+    .toLowerCase()
+    .matches(/^[a-f0-9]{64}$/)
+    .withMessage('El token de consulta no es válido.'),
+];
+
 module.exports = {
   checkoutContactRules,
   checkoutPaymentRules,
+  guestOrderLookupRules,
 };
