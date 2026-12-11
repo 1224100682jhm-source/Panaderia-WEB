@@ -140,6 +140,26 @@ const PRODUCTS = [
       'https://images.unsplash.com/photo-1555507036-ab1f4038808a?q=80&w=600&auto=format&fit=crop',
     seasonal: false,
   },
+  {
+    sku: 'BE-001',
+    name: 'Café',
+    category: 'Bebidas',
+    price: '35.00',
+    description: 'Café caliente recién preparado.',
+    image:
+      'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?q=80&w=600&auto=format&fit=crop',
+    seasonal: false,
+  },
+  {
+    sku: 'BE-002',
+    name: 'Chocolate caliente',
+    category: 'Bebidas',
+    price: '45.00',
+    description: 'Chocolate caliente cremoso y aromático.',
+    image:
+      'https://images.unsplash.com/photo-1517578239113-b03992dcdd25?q=80&w=600&auto=format&fit=crop',
+    seasonal: false,
+  },
 ];
 
 const INGREDIENTS = [

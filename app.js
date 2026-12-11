@@ -18,7 +18,9 @@
     { id: "PS-004", name: "Baguette tradicional", category: "Pan salado", price: 25, description: "Corteza crujiente y miga suave con masa madre.", image: "https://images.unsplash.com/photo-1549931319-a545dcf3bc73?q=80&w=600&auto=format&fit=crop", stock: 20, visible: true, season: false },
     { id: "PA-012", name: "Pastel de tres leches", category: "Pasteles", price: 100, description: "Pastel esponjoso bañado en tres leches.", image: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?q=80&w=600&auto=format&fit=crop", stock: 0, visible: true, season: false },
     { id: "PD-020", name: "Pan de muerto", category: "Pan dulce", price: 32, description: "Pan de temporada aromático y esponjoso.", image: "https://images.unsplash.com/photo-1509440159596-0249088772ff?q=80&w=600&auto=format&fit=crop", stock: 12, visible: true, season: true },
-    { id: "PD-005", name: "Croissant de mantequilla", category: "Pan dulce", price: 28, description: "Hojaldrado artesanal preparado con mantequilla.", image: "https://images.unsplash.com/photo-1555507036-ab1f4038808a?q=80&w=600&auto=format&fit=crop", stock: 0, visible: true, season: false }
+    { id: "PD-005", name: "Croissant de mantequilla", category: "Pan dulce", price: 28, description: "Hojaldrado artesanal preparado con mantequilla.", image: "https://images.unsplash.com/photo-1555507036-ab1f4038808a?q=80&w=600&auto=format&fit=crop", stock: 0, visible: true, season: false },
+    { id: "BE-001", name: "Café", category: "Bebidas", price: 35, description: "Café caliente recién preparado.", image: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?q=80&w=600&auto=format&fit=crop", stock: 20, visible: true, season: false },
+    { id: "BE-002", name: "Chocolate caliente", category: "Bebidas", price: 45, description: "Chocolate caliente cremoso y aromático.", image: "https://images.unsplash.com/photo-1517578239113-b03992dcdd25?q=80&w=600&auto=format&fit=crop", stock: 20, visible: true, season: false }
   ];
   const storePromotions = [
     { name: "2x1 en conchas", type: "2x1", productId: "PD-001", description: "Lleva dos conchas de vainilla por el precio de una." }
@@ -37,14 +39,28 @@
     const saved = read(KEYS.products, null);
     if (saved) {
       const hasCost = saved.some(function (product) { return Object.prototype.hasOwnProperty.call(product, "cost"); });
-      if (!hasCost) return saved;
+      let productsToSave = saved;
+      if (!hasCost) {
+        const missing = seedProducts.filter(function (seedProduct) {
+          return !saved.some(function (product) { return product.id === seedProduct.id; });
+        });
+        if (missing.length) {
+          productsToSave = saved.concat(missing);
+          write(KEYS.products, productsToSave);
+        }
+        return productsToSave;
+      }
       const productsWithoutCost = saved.map(function (product) {
         const copy = Object.assign({}, product);
         delete copy.cost;
         return copy;
       });
-      write(KEYS.products, productsWithoutCost);
-      return productsWithoutCost;
+      const missing = seedProducts.filter(function (seedProduct) {
+        return !productsWithoutCost.some(function (product) { return product.id === seedProduct.id; });
+      });
+      productsToSave = productsWithoutCost.concat(missing);
+      write(KEYS.products, productsToSave);
+      return productsToSave;
     }
     write(KEYS.products, seedProducts);
     return seedProducts;
