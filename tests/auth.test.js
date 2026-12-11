@@ -276,7 +276,8 @@ test('El header público oculta Crear cuenta y agrupa la cuenta del cliente', as
 
   const { client } = await loginAs('cliente@panaderia.local');
   const clientHome = await client.get('/');
-  const clientHeader = headerFor(await clientHome.text());
+  const clientHomeHtml = await clientHome.text();
+  const clientHeader = headerFor(clientHomeHtml);
 
   const navScript = await anonymous.get('/js/navigation.js');
   assert.equal(navScript.status, 200);
@@ -290,6 +291,7 @@ test('El header público oculta Crear cuenta y agrupa la cuenta del cliente', as
   assert.ok(clientHeader.includes('aria-controls="user-menu"'));
   assert.ok(clientHeader.includes('href="/mi-perfil"'));
   assert.ok(clientHeader.includes('href="/mi-perfil#mis-pedidos"'));
+  assert.match(clientHomeHtml, /<a href="\/mi-perfil#mis-pedidos"[^>]*>Mis pedidos<\/a>/);
   assert.match(clientHeader, /Cerrar sesión/);
   assert.ok(!clientHeader.includes('href="/crear-cuenta"'));
 
